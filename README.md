@@ -12,14 +12,14 @@ It ships text and one small extension only: zero runtime dependencies.
 ## Install
 
 ```bash
-pi install npm:@manflo912/pi-code-harness@0.1.1
+pi install npm:@manflo912/pi-code-harness@0.1.2
 ```
 
 **Pin a version and review the diff before upgrading.** Skills and prompts are instructions your agent
 follows, so treat an upgrade like a code change:
 
 ```bash
-npm diff --diff=@manflo912/pi-code-harness@0.1.1 --diff=@manflo912/pi-code-harness@<new-version>
+npm diff --diff=@manflo912/pi-code-harness@0.1.2 --diff=@manflo912/pi-code-harness@<new-version>
 ```
 
 Every release is published from GitHub Actions with npm Trusted Publishing and carries a
@@ -31,7 +31,7 @@ CI can only *stage* a release: each version stays hidden until a maintainer appr
 ### Install from git (fallback)
 
 ```bash
-pi install git:github.com/Nando0912/pi-code-harness@v0.1.1
+pi install git:github.com/Nando0912/pi-code-harness@v0.1.2
 ```
 
 Pin a tag; an unpinned git source follows the default branch.
@@ -88,7 +88,7 @@ filter this package's skills in `settings.json`:
 ```json
 {
   "packages": [
-    { "source": "npm:@manflo912/pi-code-harness@0.1.1", "skills": ["skills/strategic-workflow", "skills/zoom-out"] }
+    { "source": "npm:@manflo912/pi-code-harness@0.1.2", "skills": ["skills/strategic-workflow", "skills/zoom-out"] }
   ]
 }
 ```
