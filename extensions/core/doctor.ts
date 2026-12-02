@@ -96,7 +96,7 @@ export async function runDoctor(input: DoctorInput): Promise<Check[]> {
     check("subagents", "Subagents (Agent tool)", tools.includes(SUBAGENT_TOOL), "pi install npm:@tintinweb/pi-subagents@0.26.3"),
     check(
       "question-ui",
-      "Question UI (ask_user_question)",
+      "Question UI (ask_user_question; optional, grilling falls back to plain text)",
       tools.includes(ASK_TOOL),
       "pi install npm:@juicesharp/rpiv-ask-user-question@2.16.0 (if it fails to load, also install its peer: pi install npm:@juicesharp/rpiv-i18n)",
     ),
