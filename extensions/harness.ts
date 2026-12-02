@@ -1,9 +1,33 @@
+import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { formatDoctor, runDoctor } from "./core/doctor.ts";
 import { nodeFs } from "./core/fs.ts";
 import { formatInit, runInit } from "./core/init.ts";
 import { formatSetup, runSetup } from "./core/setup.ts";
+import { checkForUpdate, formatUpdateNotice, latestVersionUrl } from "./core/update.ts";
+
+const UPDATE_CHECK_TIMEOUT_MS = 2000;
+
+/** Name and version of this package, read from its own package.json. */
+function ownPackage(): { name: string; version: string } | null {
+  try {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+      name?: unknown;
+      version?: unknown;
+    };
+    return typeof pkg.name === "string" && typeof pkg.version === "string" ? { name: pkg.name, version: pkg.version } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchLatestVersion(pkg: string): Promise<string | null> {
+  const res = await fetch(latestVersionUrl(pkg), { signal: AbortSignal.timeout(UPDATE_CHECK_TIMEOUT_MS) });
+  if (!res.ok) return null;
+  const body = (await res.json()) as { version?: unknown };
+  return typeof body.version === "string" ? body.version : null;
+}
 
 const INSTALL_TIMEOUT_MS = 5 * 60 * 1000;
 
@@ -30,6 +54,20 @@ async function piInstall(pi: ExtensionAPI, source: string): Promise<{ ok: boolea
 }
 
 export default function harness(pi: ExtensionAPI): void {
+  pi.on("session_start", (event, ctx) => {
+    if (event.reason !== "startup") return;
+    const self = ownPackage();
+    if (self === null) return;
+    // Fire and forget: never delay startup; failures stay silent.
+    void checkForUpdate({
+      installed: self.version,
+      env: process.env,
+      fetchLatest: () => fetchLatestVersion(self.name),
+    }).then((latest) => {
+      if (latest !== null) ctx.ui.notify(formatUpdateNotice(self.name, self.version, latest), "info");
+    });
+  });
+
   pi.registerCommand("harness-doctor", {
     description: "Check that the harness prerequisites are installed and configured",
     handler: async (_args, ctx) => {

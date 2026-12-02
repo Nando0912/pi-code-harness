@@ -11,6 +11,7 @@ const ALLOWED = [
   /^package\/LICENSE$/,
   /^package\/VENDOR\.md$/,
   /^package\/CHANGES\.md$/,
+  /^package\/CHANGELOG\.md$/,
   /^package\/extensions\/harness\.ts$/,
   /^package\/extensions\/core\/[^/]+\.ts$/,
   /^package\/skills\/[a-z0-9-]+\/.+\.md$/,

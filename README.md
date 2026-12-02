@@ -28,6 +28,14 @@ commit and workflow run. Verify with `npm audit signatures`.
 CI can only *stage* a release: each version stays hidden until a maintainer approves it with 2FA
 ([npm staged publishing](https://docs.npmjs.com/staged-publishing)), so a compromised workflow cannot ship on its own.
 
+### Updates
+
+Pinned installs never change on their own. When a newer version is on npm, Pi shows a notice at startup
+with the `npm diff` command to review it and the pinned `pi install` command to upgrade. The check only reads
+the public npm registry, never installs anything, and is skipped when `PI_OFFLINE` is set.
+Silence it with `PI_CODE_HARNESS_NO_UPDATE_CHECK=1`. After an upgrade, Pi shows the new entries of
+[CHANGELOG.md](CHANGELOG.md).
+
 ### Install from git (fallback)
 
 ```bash

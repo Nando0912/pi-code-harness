@@ -4,7 +4,13 @@
   "description": "Strategic Programming Workflow for the Pi coding agent: grill, spec, tickets, TDD, implement, review, retro.",
   "type": "module",
   "license": "MIT",
-  "keywords": ["pi-package", "pi", "skills", "workflow", "tdd"],
+  "keywords": [
+    "pi-package",
+    "pi",
+    "skills",
+    "workflow",
+    "tdd"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Nando0912/pi-code-harness.git"
@@ -22,12 +28,19 @@
     "README.md",
     "LICENSE",
     "VENDOR.md",
-    "CHANGES.md"
+    "CHANGES.md",
+    "CHANGELOG.md"
   ],
   "pi": {
-    "extensions": ["./extensions/harness.ts"],
-    "skills": ["./skills"],
-    "prompts": ["./prompts/*.md"]
+    "extensions": [
+      "./extensions/harness.ts"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ]
   },
   "publishConfig": {
     "access": "public"
