@@ -59,9 +59,10 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 - [x] Bootstrap the first publish by hand (npm can only add a Trusted Publisher to an existing package):
       `npm login` → `pnpm publish --access public` (0.1.0) → `npm logout` (revokes the session token)
       Done: 0.1.0 went through npm staged publishing (placeholder `0.0.0-stage`), approved with 2FA, verified with `pi install npm:@manflo912/pi-code-harness@0.1.0`.
-- [ ] On npmjs.com, add the Trusted Publisher: repo `Nando0912/pi-code-harness`, workflow `release.yml`, both "Allow" boxes unchecked (stage-only)
-- [ ] In the package settings, set publishing access to "require 2FA and disallow tokens"
-- [ ] Within 2 days: bump to 0.1.1, tag `v0.1.1` and push it; CI stages it with provenance (`pnpm stage publish`)
+- [x] On npmjs.com, add the Trusted Publisher: repo `Nando0912/pi-code-harness`, workflow `release.yml`, both "Allow" boxes unchecked (stage-only)
+- [x] In the package settings, set publishing access to "require 2FA and disallow tokens"
+- [x] Within 2 days: bump to 0.1.1, tag `v0.1.1` and push it; CI stages it with provenance (`pnpm stage publish`)
+      Done: release run 46980312640, staged with id `64dc49c7-407a-475e-960f-421a8ab3c43d`, provenance signed.
 - [ ] Approve the staged 0.1.1 with 2FA on npmjs.com
 - [ ] Verify `pi install npm:@manflo912/pi-code-harness@0.1.1`
 - [ ] Verify `pi install git:github.com/Nando0912/pi-code-harness@v0.1.1`
