@@ -46,7 +46,8 @@ pi install npm:@juicesharp/rpiv-ask-user-question@2.16.0   # ask_user_question t
 ```
 
 MCP uses Pi's built-in support (`.pi/mcp.json` or `~/.pi/agent/mcp.json`). `/harness-init` adds
-Context7 and Playwright entries for you.
+Context7 and Playwright entries for you, pinned to `@upstash/context7-mcp@4.9.2` and
+`@playwright/mcp@0.0.86` (see `extensions/core/mcp.ts`). Existing entries are never changed.
 
 ## First run in a repo
 

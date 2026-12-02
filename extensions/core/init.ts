@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import type { FsPort } from "./fs.ts";
+import { mcpServerEntry } from "./mcp.ts";
 
 export interface InitResult {
   created: string[];
@@ -26,8 +27,8 @@ const COMMANDS_STUB = `## Commands
 `;
 
 const MCP_DEFAULTS: Record<string, unknown> = {
-  context7: { command: "npx", args: ["-y", "@upstash/context7-mcp"] },
-  playwright: { command: "npx", args: ["-y", "@playwright/mcp@latest"] },
+  context7: mcpServerEntry("context7"),
+  playwright: mcpServerEntry("playwright"),
 };
 
 export async function runInit(input: { cwd: string; fs: FsPort }): Promise<InitResult> {

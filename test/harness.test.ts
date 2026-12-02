@@ -59,6 +59,9 @@ describe("doctor", () => {
     const c = byId(await doctor(), "mcp");
     expect(c.ok).toBe(false);
     expect(c.fix).toContain("/harness-init");
+    expect(c.fix).toContain("@upstash/context7-mcp@4.9.2");
+    expect(c.fix).toContain("@playwright/mcp@0.0.86");
+    expect(c.fix).not.toContain("@latest");
     await write(".pi/mcp.json", JSON.stringify({ mcpServers: { context7: {}, "chrome-devtools": {} } }));
     expect(byId(await doctor(), "mcp").ok).toBe(true);
     await fsp.rm(path.join(cwd, ".pi"), { recursive: true });
@@ -116,8 +119,8 @@ describe("init", () => {
       expect(await exists(f), f).toBe(true);
     }
     const mcp = JSON.parse(await fsp.readFile(path.join(cwd, ".pi/mcp.json"), "utf8"));
-    expect(mcp.mcpServers.context7).toEqual({ command: "npx", args: ["-y", "@upstash/context7-mcp"] });
-    expect(mcp.mcpServers.playwright).toEqual({ command: "npx", args: ["-y", "@playwright/mcp@latest"] });
+    expect(mcp.mcpServers.context7).toEqual({ command: "npx", args: ["-y", "@upstash/context7-mcp@4.9.2"] });
+    expect(mcp.mcpServers.playwright).toEqual({ command: "npx", args: ["-y", "@playwright/mcp@0.0.86"] });
     await fsp.mkdir(path.join(cwd, ".git"));
     const checks = await doctor();
     for (const id of ["mcp", "docs", "git"]) expect(byId(checks, id).ok, id).toBe(true);

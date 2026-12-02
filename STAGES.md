@@ -66,4 +66,4 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 - [x] Approve the staged 0.1.1 with 2FA on npmjs.com
 - [x] Verify `pi install npm:@manflo912/pi-code-harness@0.1.1`
 - [x] Verify `pi install git:github.com/Nando0912/pi-code-harness@v0.1.1`
-- [ ] Optional: pin the MCP server versions that `/harness-init` writes (currently `npx`, `@latest`)
+- [x] Optional: pin the MCP server versions that `/harness-init` writes: context7 4.9.2, playwright 0.0.86 (branch `feat/pin-mcp`)

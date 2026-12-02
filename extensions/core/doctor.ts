@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import type { FsPort } from "./fs.ts";
+import { mcpAddCommand } from "./mcp.ts";
 
 export const REQUIRED_SKILLS = [
   "setup-matt-pocock-skills",
@@ -104,7 +105,7 @@ export async function runDoctor(input: DoctorInput): Promise<Check[]> {
       "mcp",
       "MCP servers (context7 + playwright/chrome-devtools)",
       mcpOk,
-      "Run /harness-init, or: pi mcp add -l context7 -- npx -y @upstash/context7-mcp && pi mcp add -l playwright -- npx -y @playwright/mcp@latest",
+      `Run /harness-init, or: ${mcpAddCommand("context7")} && ${mcpAddCommand("playwright")}`,
     ),
     check(
       "commands",
