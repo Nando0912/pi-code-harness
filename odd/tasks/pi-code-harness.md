@@ -18,13 +18,13 @@ Branch: `feat/harness` (private GitHub repo). Delivery: ask-on-risk. Test runner
 ## Tasks
 
 - [x] T0 (S9) bootstrap repo + private GitHub — inline
-- [ ] T1 (S1,S3,S4) package skeleton — inline
-- [ ] T2A (S2) extension doctor/init, TDD — delegated (parallel unit)
-- [ ] T2B (S2) vendor mattpocock skills — delegated (parallel unit)
-- [ ] T2C (S2) zoom-out, strategic-workflow, /workflow prompt — delegated (parallel unit)
-- [ ] T3 (S1,S2) integration check — inline
-- [ ] T4 (S5) CI + release workflows — inline
-- [ ] T5 (S6,S8) README — inline
+- [x] T1 (S1,S3,S4) package skeleton — inline
+- [x] T2A (S2) extension doctor/init, TDD — delegated (parallel unit)
+- [x] T2B (S2) vendor mattpocock skills — delegated (parallel unit)
+- [x] T2C (S2) zoom-out, strategic-workflow, /workflow prompt — delegated (parallel unit)
+- [x] T3 (S1,S2) integration check — inline
+- [x] T4 (S5) CI + release workflows — inline
+- [x] T5 (S6,S8) README — inline
 - [ ] T6 (S7) pack review, stop for user — inline
 
 ## Log
@@ -33,3 +33,5 @@ Branch: `feat/harness` (private GitHub repo). Delivery: ask-on-risk. Test runner
 - L2: Scope = bundled → resolved to "vendor text only" because of zero-deps rule. Name scoped `@<my-scope>/pi-code-harness`, publish with pnpm.
 - L3: "add to create a private github project of the repo. so you can commit each stage of the implementation. Also, you can use subagents to handle tasks in parallel. Also, add each stage of the implementation until reaching the final goal"
 - L4: Provenance needs a public repo: private during dev, user flips public before first publish.
+- L5: Stage 2 units committed (A 24b8cd2, B 7cfbdba, C 099ded9). Added `writing-for-agents` to vendor list (retro references it). Upstream pin fe3b143.
+- L6: Live smoke test via `pi --mode rpc` with isolated PI_CODING_AGENT_DIR: all 14 skills + /harness-doctor, /harness-init, /workflow registered; init idempotent; doctor flagged missing prerequisites. Found + fixed: doctor passed commands check on `<command>` placeholders.
