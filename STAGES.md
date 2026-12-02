@@ -1,0 +1,62 @@
+# Implementation stages
+
+Tracks the build of `pi-code-harness` from an empty folder to the first npm publish.
+Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage 7)
+
+| Stage | Status | Commits |
+|---|---|---|
+| 0. Bootstrap | ✅ Done | `bbabe5f` |
+| 1. Package skeleton | ✅ Done | `6ad1274` |
+| 2. Parallel units (A, B, C) | ✅ Done | `24b8cd2`, `7cfbdba`, `099ded9` |
+| 3. Integration check | ✅ Done | `b43456d`, `23a2432` |
+| 4. CI and release workflows | ✅ Done | `a566a66`, `23a2432` |
+| 5. README | ✅ Done | `683393a` |
+| 6. Pack review | ✅ Done | `6fe9065` |
+| 7. First publish | ⏳ Pending (owner) | none yet |
+
+## 0. Bootstrap
+- [x] `git init` on `main`, `.gitignore`, `WORKFLOW.md`, ODD feature doc
+- [x] Create the private GitHub repo and push
+- [x] Create branch `feat/harness`
+
+## 1. Package skeleton
+- [x] `package.json`: `pi` manifest, `files` allow-list, `publishConfig.access: public`, zero runtime deps
+- [x] `tsconfig.json`, `vitest.config.ts`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` (protobufjs build script denied)
+- [x] `LICENSE` (MIT)
+
+## 2. Parallel units
+- [x] **A. Extension:** `/harness-doctor` and `/harness-init`, ports and adapters, written test-first
+- [x] **B. Vendoring:** 14 mattpocock skills pinned at `fe3b143`, adapted for Pi; `VENDOR.md`, `CHANGES.md`, `scripts/sync-vendor.mjs`
+- [x] **C. Own content:** `zoom-out`, `strategic-workflow`, `/workflow` prompt
+
+## 3. Integration check
+- [x] Full test suite and typecheck
+- [x] Live smoke test via `pi --mode rpc`, against the working tree, the packed tarball, and the git source at a commit SHA
+- [x] Fix: the doctor passed `AGENTS.md` while it still held `<command>` placeholders
+- [x] Fix: vendor `writing-for-agents`, which `retro` references
+- [x] Fix: mark the question UI check as optional
+
+## 4. CI and release workflows
+- [x] `ci.yml`: install, typecheck, test, check the tarball against the allow-list
+- [x] `release.yml`: on a `v*` tag, publish with OIDC Trusted Publishing and `--provenance`; actions pinned by SHA; no tokens
+- [x] CI green on GitHub
+
+## 5. README
+- [x] Install command, plus "pin a version and review the diff before upgrading"
+- [x] Provenance badge
+- [x] Git install fallback
+- [x] Prerequisites, skill filter snippet (verified), stage table
+
+## 6. Pack review
+- [x] `pnpm pack`: 39 files, 52K, no dependencies
+- [x] Tarball listing shown to the owner
+
+## 7. First publish (owner)
+- [ ] Confirm the npm scope (`@nando0912` is assumed) and update `package.json`, README and doctor text
+- [ ] Merge `feat/harness` into `main`
+- [ ] Make the GitHub repo public (provenance needs it)
+- [ ] On npmjs.com, add the Trusted Publisher: repo `Nando0912/pi-code-harness`, workflow `release.yml`
+- [ ] Tag `v0.1.0` and push it; CI publishes
+- [ ] Verify `pi install npm:@<scope>/pi-code-harness@0.1.0`
+- [ ] Verify `pi install git:github.com/Nando0912/pi-code-harness@v0.1.0`
+- [ ] Optional: pin the MCP server versions that `/harness-init` writes (currently `npx`, `@latest`)
