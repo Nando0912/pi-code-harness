@@ -75,3 +75,4 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 | 0.1.0 | 2026-12-02 | First publish (manual bootstrap) | n/a | ✅ Live |
 | 0.1.1 | 2026-12-02 | Staged releases via trusted publishing | 46980312640 | ✅ Live, provenance |
 | 0.1.2 | 2026-12-02 | Pin MCP server versions | 46981601232 | ✅ Live, provenance |
+| 0.1.3 | 2026-12-02 | `/harness-setup` installs pinned prerequisites | pending | ⏳ Releasing |
