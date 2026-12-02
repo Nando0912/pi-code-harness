@@ -9,9 +9,9 @@ Follow the stages in order. Do not skip a stage or start a later stage before th
 
 ## Tool shed - verify before stage 1
 
-Run `/harness-doctor` to check these. Run `/harness-init` to scaffold the docs, `AGENTS.md` commands stub and `.pi/mcp.json`.
+Run `/harness-doctor` to check these. Run `/harness-setup` to install the missing prerequisite extensions at pinned versions. Run `/harness-init` to scaffold the docs, `AGENTS.md` commands stub and `.pi/mcp.json`.
 
-Prerequisites installed separately:
+Prerequisites (installed by `/harness-setup`, or by hand):
 
 ```
 pi install npm:@tintinweb/pi-subagents@0.26.3

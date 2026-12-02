@@ -44,7 +44,8 @@ describe("doctor", () => {
     expect(byId(await doctor({ tools: ["Agent"] }), "subagents").ok).toBe(true);
     const c = byId(await doctor(), "subagents");
     expect(c.ok).toBe(false);
-    expect(c.fix).toBe("pi install npm:@tintinweb/pi-subagents@0.26.3");
+    expect(c.fix).toContain("/harness-setup");
+    expect(c.fix).toContain("pi install npm:@tintinweb/pi-subagents@0.26.3");
   });
 
   it("question UI: needs ask_user_question", async () => {

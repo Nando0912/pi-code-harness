@@ -38,12 +38,16 @@ Pin a tag; an unpinned git source follows the default branch.
 
 ### Prerequisites
 
-Two extensions are not bundled, by design (zero runtime dependencies). Install them pinned:
+Two extensions are not bundled, by design (zero runtime dependencies). Run `/harness-setup` inside Pi:
+it installs the missing ones at pinned versions, asking before each (`/harness-setup --yes` skips the
+questions), then reloads Pi. They stay separate Pi packages, so they upgrade on their own.
 
-```bash
-pi install npm:@tintinweb/pi-subagents@0.26.3              # Agent tool: /skill:implement-spec, /skill:code-review
-pi install npm:@juicesharp/rpiv-ask-user-question@2.16.0   # ask_user_question tool: structured grilling
-```
+| Package | Gives you |
+|---|---|
+| `npm:@tintinweb/pi-subagents@0.26.3` | `Agent` tool: `/skill:implement-spec`, `/skill:code-review` |
+| `npm:@juicesharp/rpiv-ask-user-question@2.16.0` | `ask_user_question` tool: structured grilling (optional) |
+
+Prefer to do it by hand? `pi install` each source in the table.
 
 MCP uses Pi's built-in support (`.pi/mcp.json` or `~/.pi/agent/mcp.json`). `/harness-init` adds
 Context7 and Playwright entries for you, pinned to `@upstash/context7-mcp@4.9.2` and
@@ -52,6 +56,7 @@ Context7 and Playwright entries for you, pinned to `@upstash/context7-mcp@4.9.2`
 ## First run in a repo
 
 ```text
+/harness-setup    install the missing prerequisite extensions (pinned), then reload
 /harness-init     scaffold GLOSSARY.md, docs/adr, docs/specs, tickets, AGENTS.md commands, .pi/mcp.json
 /harness-doctor   check the tool shed; every failure prints the exact fix
 /workflow         tell me which stage I am at and the next command
@@ -99,7 +104,7 @@ filter this package's skills in `settings.json`:
   plus `strategic-workflow` and `zoom-out`. See [VENDOR.md](VENDOR.md) for the pinned source and license, and
   [CHANGES.md](CHANGES.md) for every edit made to the vendored files.
 - `prompts/workflow.md`: the `/workflow` prompt.
-- `extensions/`: `/harness-doctor` and `/harness-init`. Node built-ins only.
+- `extensions/`: `/harness-setup`, `/harness-doctor` and `/harness-init`. Node built-ins only.
 
 ## License
 

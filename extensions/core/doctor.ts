@@ -1,6 +1,7 @@
 import * as path from "node:path";
 import type { FsPort } from "./fs.ts";
 import { mcpAddCommand } from "./mcp.ts";
+import { PREREQUISITES, installCommand } from "./setup.ts";
 
 export const REQUIRED_SKILLS = [
   "setup-matt-pocock-skills",
@@ -17,8 +18,8 @@ export const REQUIRED_SKILLS = [
   "strategic-workflow",
 ] as const;
 
-export const SUBAGENT_TOOL = "Agent";
-export const ASK_TOOL = "ask_user_question";
+export const SUBAGENT_TOOL = PREREQUISITES[0]!.tool;
+export const ASK_TOOL = PREREQUISITES[1]!.tool;
 export const BROWSER_SERVERS = ["playwright", "chrome-devtools"] as const;
 /** Placeholder written by /harness-init in the AGENTS.md Commands stub. */
 export const PLACEHOLDER = "<command>";
@@ -94,12 +95,17 @@ export async function runDoctor(input: DoctorInput): Promise<Check[]> {
       missingSkills.length === 0,
       `Missing skills: ${missingSkills.join(", ")}. Reinstall the package: pi install npm:@manflo912/pi-code-harness`,
     ),
-    check("subagents", "Subagents (Agent tool)", tools.includes(SUBAGENT_TOOL), "pi install npm:@tintinweb/pi-subagents@0.26.3"),
+    check(
+      "subagents",
+      "Subagents (Agent tool)",
+      tools.includes(SUBAGENT_TOOL),
+      `Run /harness-setup, or: ${installCommand(PREREQUISITES[0]!)}`,
+    ),
     check(
       "question-ui",
       "Question UI (ask_user_question; optional, grilling falls back to plain text)",
       tools.includes(ASK_TOOL),
-      "pi install npm:@juicesharp/rpiv-ask-user-question@2.16.0 (if it fails to load, also install its peer: pi install npm:@juicesharp/rpiv-i18n)",
+      `Run /harness-setup, or: ${installCommand(PREREQUISITES[1]!)} (if it fails to load, also install its peer: pi install npm:@juicesharp/rpiv-i18n)`,
     ),
     check(
       "mcp",
