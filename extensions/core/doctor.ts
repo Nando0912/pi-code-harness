@@ -19,6 +19,8 @@ export const REQUIRED_SKILLS = [
 export const SUBAGENT_TOOL = "Agent";
 export const ASK_TOOL = "ask_user_question";
 export const BROWSER_SERVERS = ["playwright", "chrome-devtools"] as const;
+/** Placeholder written by /harness-init in the AGENTS.md Commands stub. */
+export const PLACEHOLDER = "<command>";
 
 export interface Check {
   id: string;
@@ -107,8 +109,10 @@ export async function runDoctor(input: DoctorInput): Promise<Check[]> {
     check(
       "commands",
       "AGENTS.md lists test / test-single-file / typecheck / lint / dev",
-      doc !== null && hasCommands(doc),
-      "Add a '## Commands' section to AGENTS.md (run /harness-init for a stub)",
+      doc !== null && hasCommands(doc) && !doc.includes(PLACEHOLDER),
+      doc !== null && doc.includes(PLACEHOLDER)
+        ? `Replace every ${PLACEHOLDER} placeholder in the Commands section with the real command`
+        : "Add a '## Commands' section to AGENTS.md (run /harness-init for a stub)",
     ),
     check("git", "Git repository", await fs.exists(path.join(cwd, ".git")), "git init"),
     check(

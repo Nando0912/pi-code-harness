@@ -85,6 +85,13 @@ describe("doctor", () => {
     expect(byId(await doctor(), "commands").ok).toBe(false);
   });
 
+  it("commands: fails while placeholders remain, naming them in the fix", async () => {
+    await write("AGENTS.md", "## Commands\n- test: `pnpm test`\n- test <file>: `<command> <path>`\n- typecheck: `tsc`\n- lint: `eslint`\n- dev: `<command>`\n");
+    const c = byId(await doctor(), "commands");
+    expect(c.ok).toBe(false);
+    expect(c.fix).toContain("<command>");
+  });
+
   it("git: dir or worktree file", async () => {
     expect(byId(await doctor(), "git").ok).toBe(false);
     await fsp.mkdir(path.join(cwd, ".git"));
@@ -113,7 +120,9 @@ describe("init", () => {
     expect(mcp.mcpServers.playwright).toEqual({ command: "npx", args: ["-y", "@playwright/mcp@latest"] });
     await fsp.mkdir(path.join(cwd, ".git"));
     const checks = await doctor();
-    for (const id of ["mcp", "commands", "docs", "git"]) expect(byId(checks, id).ok, id).toBe(true);
+    for (const id of ["mcp", "docs", "git"]) expect(byId(checks, id).ok, id).toBe(true);
+    // The AGENTS.md stub holds placeholders until the user fills it in.
+    expect(byId(checks, "commands").ok).toBe(false);
     expect(r.created.length).toBeGreaterThan(0);
   });
 
