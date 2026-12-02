@@ -56,8 +56,9 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 - [x] Create the npm account `manflo912` and enable 2FA
 - [x] Merge `feat/harness` into `main`
 - [x] Make the GitHub repo public (provenance needs it)
-- [ ] Bootstrap the first publish by hand (npm can only add a Trusted Publisher to an existing package):
+- [x] Bootstrap the first publish by hand (npm can only add a Trusted Publisher to an existing package):
       `npm login` → `pnpm publish --access public` (0.1.0) → `npm logout` (revokes the session token)
+      Done: 0.1.0 went through npm staged publishing (placeholder `0.0.0-stage`), approved with 2FA, verified with `pi install npm:@manflo912/pi-code-harness@0.1.0`.
 - [ ] On npmjs.com, add the Trusted Publisher: repo `Nando0912/pi-code-harness`, workflow `release.yml`
 - [ ] In the package settings, set publishing access to "require 2FA and disallow tokens"
 - [ ] Within 2 days: bump to 0.1.1, tag `v0.1.1` and push it; CI publishes with provenance
