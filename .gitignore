@@ -6,3 +6,4 @@ coverage/
 .vendor-cache/
 .atl/
 STAGES.md
+odd/
