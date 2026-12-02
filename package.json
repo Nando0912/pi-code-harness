@@ -1,6 +1,6 @@
 {
   "name": "@manflo912/pi-code-harness",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Strategic Programming Workflow for the Pi coding agent: grill, spec, tickets, TDD, implement, review, retro.",
   "type": "module",
   "license": "MIT",
