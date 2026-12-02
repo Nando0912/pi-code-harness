@@ -53,9 +53,9 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 
 ## 7. First publish (owner)
 - [x] Confirm the npm scope: `@manflo912`
-- [ ] Create the npm account `manflo912` and enable 2FA
-- [ ] Merge `feat/harness` into `main`
-- [ ] Make the GitHub repo public (provenance needs it)
+- [x] Create the npm account `manflo912` and enable 2FA
+- [x] Merge `feat/harness` into `main`
+- [x] Make the GitHub repo public (provenance needs it)
 - [ ] Bootstrap the first publish by hand (npm can only add a Trusted Publisher to an existing package):
       `npm login` → `pnpm publish --access public` (0.1.0) → `npm logout` (revokes the session token)
 - [ ] On npmjs.com, add the Trusted Publisher: repo `Nando0912/pi-code-harness`, workflow `release.yml`
