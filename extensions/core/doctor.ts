@@ -91,7 +91,7 @@ export async function runDoctor(input: DoctorInput): Promise<Check[]> {
       "skills",
       "Vendored skills",
       missingSkills.length === 0,
-      `Missing skills: ${missingSkills.join(", ")}. Reinstall the package: pi install npm:@nando0912/pi-code-harness`,
+      `Missing skills: ${missingSkills.join(", ")}. Reinstall the package: pi install npm:@manflo912/pi-code-harness`,
     ),
     check("subagents", "Subagents (Agent tool)", tools.includes(SUBAGENT_TOOL), "pi install npm:@tintinweb/pi-subagents@0.26.3"),
     check(

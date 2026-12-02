@@ -1,7 +1,7 @@
 # pi-code-harness
 
-[![npm](https://img.shields.io/npm/v/@nando0912/pi-code-harness)](https://www.npmjs.com/package/@nando0912/pi-code-harness)
-[![npm provenance](https://img.shields.io/badge/npm-provenance-2ea44f?logo=npm)](https://www.npmjs.com/package/@nando0912/pi-code-harness#provenance)
+[![npm](https://img.shields.io/npm/v/@manflo912/pi-code-harness)](https://www.npmjs.com/package/@manflo912/pi-code-harness)
+[![npm provenance](https://img.shields.io/badge/npm-provenance-2ea44f?logo=npm)](https://www.npmjs.com/package/@manflo912/pi-code-harness#provenance)
 
 A [Pi](https://github.com/earendil-works/pi) package that installs the **Strategic Programming Workflow**:
 plan in one unbroken context (grill → spec → tickets), then build each ticket in a fresh context
@@ -12,14 +12,14 @@ It ships text and one small extension only: zero runtime dependencies.
 ## Install
 
 ```bash
-pi install npm:@nando0912/pi-code-harness@0.1.0
+pi install npm:@manflo912/pi-code-harness@0.1.0
 ```
 
 **Pin a version and review the diff before upgrading.** Skills and prompts are instructions your agent
 follows, so treat an upgrade like a code change:
 
 ```bash
-npm diff --diff=@nando0912/pi-code-harness@0.1.0 --diff=@nando0912/pi-code-harness@<new-version>
+npm diff --diff=@manflo912/pi-code-harness@0.1.0 --diff=@manflo912/pi-code-harness@<new-version>
 ```
 
 Every release is published from GitHub Actions with npm Trusted Publishing and carries a
@@ -85,7 +85,7 @@ filter this package's skills in `settings.json`:
 ```json
 {
   "packages": [
-    { "source": "npm:@nando0912/pi-code-harness@0.1.0", "skills": ["skills/strategic-workflow", "skills/zoom-out"] }
+    { "source": "npm:@manflo912/pi-code-harness@0.1.0", "skills": ["skills/strategic-workflow", "skills/zoom-out"] }
   ]
 }
 ```

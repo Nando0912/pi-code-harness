@@ -52,11 +52,15 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 - [x] Tarball listing shown to the owner
 
 ## 7. First publish (owner)
-- [ ] Confirm the npm scope (`@nando0912` is assumed) and update `package.json`, README and doctor text
+- [x] Confirm the npm scope: `@manflo912`
+- [ ] Create the npm account `manflo912` and enable 2FA
 - [ ] Merge `feat/harness` into `main`
 - [ ] Make the GitHub repo public (provenance needs it)
+- [ ] Bootstrap the first publish by hand (npm can only add a Trusted Publisher to an existing package):
+      `npm login` → `pnpm publish --access public` (0.1.0) → `npm logout` (revokes the session token)
 - [ ] On npmjs.com, add the Trusted Publisher: repo `Nando0912/pi-code-harness`, workflow `release.yml`
-- [ ] Tag `v0.1.0` and push it; CI publishes
-- [ ] Verify `pi install npm:@<scope>/pi-code-harness@0.1.0`
-- [ ] Verify `pi install git:github.com/Nando0912/pi-code-harness@v0.1.0`
+- [ ] In the package settings, set publishing access to "require 2FA and disallow tokens"
+- [ ] Within 2 days: bump to 0.1.1, tag `v0.1.1` and push it; CI publishes with provenance
+- [ ] Verify `pi install npm:@manflo912/pi-code-harness@0.1.1`
+- [ ] Verify `pi install git:github.com/Nando0912/pi-code-harness@v0.1.1`
 - [ ] Optional: pin the MCP server versions that `/harness-init` writes (currently `npx`, `@latest`)
