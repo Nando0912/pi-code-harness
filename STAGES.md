@@ -12,7 +12,7 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 | 4. CI and release workflows | ✅ Done | `a566a66`, `23a2432` |
 | 5. README | ✅ Done | `683393a` |
 | 6. Pack review | ✅ Done | `6fe9065` |
-| 7. First publish | ⏳ Pending (owner) | none yet |
+| 7. First publish | ✅ Done | `db9e0d8`, `2b3a42f`, tag `v0.1.1` |
 
 ## 0. Bootstrap
 - [x] `git init` on `main`, `.gitignore`, `WORKFLOW.md`, ODD feature doc
@@ -63,7 +63,7 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 - [x] In the package settings, set publishing access to "require 2FA and disallow tokens"
 - [x] Within 2 days: bump to 0.1.1, tag `v0.1.1` and push it; CI stages it with provenance (`pnpm stage publish`)
       Done: release run 46980312640, staged with id `64dc49c7-407a-475e-960f-421a8ab3c43d`, provenance signed.
-- [ ] Approve the staged 0.1.1 with 2FA on npmjs.com
-- [ ] Verify `pi install npm:@manflo912/pi-code-harness@0.1.1`
-- [ ] Verify `pi install git:github.com/Nando0912/pi-code-harness@v0.1.1`
+- [x] Approve the staged 0.1.1 with 2FA on npmjs.com
+- [x] Verify `pi install npm:@manflo912/pi-code-harness@0.1.1`
+- [x] Verify `pi install git:github.com/Nando0912/pi-code-harness@v0.1.1`
 - [ ] Optional: pin the MCP server versions that `/harness-init` writes (currently `npx`, `@latest`)
