@@ -67,3 +67,11 @@ Branch: `feat/harness` · Repo: `Nando0912/pi-code-harness` (private until stage
 - [x] Verify `pi install npm:@manflo912/pi-code-harness@0.1.1`
 - [x] Verify `pi install git:github.com/Nando0912/pi-code-harness@v0.1.1`
 - [x] Optional: pin the MCP server versions that `/harness-init` writes: context7 4.9.2, playwright 0.0.86 (branch `feat/pin-mcp`)
+
+## Releases
+
+| Version | Date | Change | Release run | Status |
+|---|---|---|---|---|
+| 0.1.0 | 2026-12-02 | First publish (manual bootstrap) | n/a | ✅ Live |
+| 0.1.1 | 2026-12-02 | Staged releases via trusted publishing | 46980312640 | ✅ Live, provenance |
+| 0.1.2 | 2026-12-02 | Pin MCP server versions | 46981601232 | ⏳ Staged (`d849e463-9239-4513-92f2-4e76959ed32f`), awaiting approval |
