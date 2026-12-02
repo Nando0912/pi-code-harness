@@ -25,7 +25,7 @@ Branch: `feat/harness` (private GitHub repo). Delivery: ask-on-risk. Test runner
 - [x] T3 (S1,S2) integration check — inline
 - [x] T4 (S5) CI + release workflows — inline
 - [x] T5 (S6,S8) README — inline
-- [ ] T6 (S7) pack review, stop for user — inline
+- [x] T6 (S7) pack review, stop for user — inline
 
 ## Log
 
@@ -35,3 +35,4 @@ Branch: `feat/harness` (private GitHub repo). Delivery: ask-on-risk. Test runner
 - L4: Provenance needs a public repo: private during dev, user flips public before first publish.
 - L5: Stage 2 units committed (A 24b8cd2, B 7cfbdba, C 099ded9). Added `writing-for-agents` to vendor list (retro references it). Upstream pin fe3b143.
 - L6: Live smoke test via `pi --mode rpc` with isolated PI_CODING_AGENT_DIR: all 14 skills + /harness-doctor, /harness-init, /workflow registered; init idempotent; doctor flagged missing prerequisites. Found + fixed: doctor passed commands check on `<command>` placeholders.
+- L7: CI green (run 46927138611). pnpm pack: 39 files, 52K, no dependencies. Stopped for user review before stage 7 (publish).
