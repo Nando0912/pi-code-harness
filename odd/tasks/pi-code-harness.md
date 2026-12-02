@@ -17,7 +17,7 @@ Branch: `feat/harness` (private GitHub repo). Delivery: ask-on-risk. Test runner
 
 ## Tasks
 
-- [ ] T0 (S9) bootstrap repo + private GitHub — inline
+- [x] T0 (S9) bootstrap repo + private GitHub — inline
 - [ ] T1 (S1,S3,S4) package skeleton — inline
 - [ ] T2A (S2) extension doctor/init, TDD — delegated (parallel unit)
 - [ ] T2B (S2) vendor mattpocock skills — delegated (parallel unit)
