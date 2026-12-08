@@ -122,6 +122,14 @@ session, come back after a break, or are unsure which stage you are in.
 From there, follow the stages below: grill → `/skill:to-spec` → `/skill:to-tickets` → `/skill:implement`
 per ticket → `/skill:code-review` → `/skill:retro`.
 
+### Autopilot
+
+In a repo where `/harness-init` has run, you don't have to type the stages. On every message the Autopilot
+triages first: questions, explanations and trivial edits are answered directly; a feature, a bug or a change
+request starts the workflow at `/skill:grill-with-docs`. When it can't tell, it asks "Start a feature for
+this, or just answer?". A message that starts with `/` (for example `/skill:tdd`) runs exactly as typed,
+without the Autopilot.
+
 ## Stages
 
 Pi invokes skills as `/skill:<name>`.

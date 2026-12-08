@@ -8,9 +8,9 @@ Spec: docs/specs/autopilot.md
 
 **Status:** ready-for-agent
 
-- [ ] `autopilotTurn` returns the Triage section in an initialized repo with no Features
-- [ ] `autopilotTurn` returns `null` when the repo is not initialized
-- [ ] `autopilotTurn` returns `null` for a message starting with `/`
-- [ ] The section contains the exact unsure-Triage question
-- [ ] The `before_agent_start` hook appends the section when `autopilotTurn` returns one, and changes nothing otherwise
-- [ ] README gains a short Autopilot paragraph
+- [x] `autopilotTurn` returns the Triage section in an initialized repo with no Features
+- [x] `autopilotTurn` returns `null` when the repo is not initialized
+- [x] `autopilotTurn` returns `null` for a message starting with `/`
+- [x] The section contains the exact unsure-Triage question
+- [ ] The `before_agent_start` hook appends the section when `autopilotTurn` returns one, and changes nothing otherwise (implemented and typechecked; live check in ticket 06 RPC smoke test)
+- [x] README gains a short Autopilot paragraph
