@@ -51,6 +51,7 @@ An **Autopilot** that runs the Stages under the hood. The user just talks to Pi.
 36. As a developer, I want any message that starts with `/` to run exactly what I typed, with no Autopilot that turn, so that I can always drive a Stage by hand.
 37. As a developer, I want `/harness-init` to gitignore the on/off file, so that I don't have to.
 38. As a developer, I want `/workflow` to keep working as a manual status view, so that existing habits still work.
+39. As a developer, I want to abandon the active Feature when I change my mind, so that it stops blocking new Features without deleting its history.
 
 ## Implementation Decisions
 
@@ -74,6 +75,7 @@ An **Autopilot** that runs the Stages under the hood. The user just talks to Pi.
     - **Pass a Gate**.
     - **Request rework at a Gate.**
     - **Record review findings**, then choose "fix" (back to implement, then review again) or "done".
+    - **Abandon the active Feature**, only when the user explicitly asks. The Feature State is kept and marked abandoned, so it is no longer active.
 - **Stage order and Gates as a fixed transition table** in the core:
   1. setup (skipped when tracker config exists)
   2. grill, then the grill Gate
@@ -124,6 +126,7 @@ An **Autopilot** that runs the Stages under the hood. The user just talks to Pi.
 - Reading Feature progress from the issue tracker (rejected in ADR 0002).
 - Several active Features at once.
 - Renaming a Feature after creation.
+- Resuming an abandoned Feature.
 - A global or environment-variable off switch.
 - Changing the vendored skills' content.
 

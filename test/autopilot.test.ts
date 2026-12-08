@@ -240,3 +240,23 @@ describe("choosing the active Feature", () => {
     expect(await turn("go on")).toContain("If the user's message clearly concerns a different Feature than login, ask which Feature they mean");
   });
 });
+
+describe("abandoning in the Autopilot section", () => {
+  const move = (m: Move) => applyMove({ cwd, fs: nodeFs, move: m, now: "2026-12-08T10:00:00.000Z", headCommit: "abc1234" });
+  beforeEach(async () => {
+    await write("GLOSSARY.md", "# Glossary\n");
+    await write("docs/agents/issue-tracker.md", "local\n");
+    await move({ action: "create", feature: "dark-mode" });
+  });
+
+  it("says to abandon only when the user explicitly asks", async () => {
+    expect(await turn("go on")).toContain('Only if the user explicitly asks to abandon or drop dark-mode, call harness_advance with action "abandon"');
+  });
+
+  it("does not suggest retro after an abandoned Feature", async () => {
+    await move({ action: "abandon" });
+    const section = await turn("ok");
+    expect(section).toContain("No active Feature");
+    expect(section).not.toContain("/skill:retro");
+  });
+});

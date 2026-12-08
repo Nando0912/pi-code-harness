@@ -22,6 +22,8 @@ export interface FeatureState {
   /** Commit the Feature started from; null outside a git repo. */
   startCommit: string | null;
   done: boolean;
+  /** True when the user dropped the Feature before it was finished (it is also done). */
+  abandoned?: boolean;
   updatedAt: string;
 }
 
@@ -36,7 +38,9 @@ export type Move =
   /** At the review Gate: fix the findings (back to implement, then review again). */
   | { action: "fix" }
   /** At the review Gate: mark the Feature done. */
-  | { action: "done" };
+  | { action: "done" }
+  /** Only when the user explicitly asks: drop the active Feature (optionally naming it). */
+  | { action: "abandon"; feature?: string };
 
 export type MoveResult = { ok: true; state: FeatureState } | { ok: false; error: string };
 
@@ -90,6 +94,7 @@ function isFeatureState(v: unknown): v is FeatureState {
     typeof f.links === "object" &&
     (f.startCommit === null || isString(f.startCommit)) &&
     typeof f.done === "boolean" &&
+    (f.abandoned === undefined || typeof f.abandoned === "boolean") &&
     isString(f.updatedAt)
   );
 }
@@ -142,6 +147,9 @@ export async function applyMove(input: {
 
   const current = activeFeature(read.features);
   if (current === null) return { ok: false, error: "No active Feature: create one first" };
+  if (move.action === "abandon" && move.feature !== undefined && move.feature !== current.feature) {
+    return { ok: false, error: `"${move.feature}" is not the active Feature; the active Feature is "${current.feature}"` };
+  }
   const next = advance(current, move);
   if (typeof next === "string") return { ok: false, error: `Feature "${current.feature}": ${next}` };
   const state = { ...next, updatedAt: now };
@@ -163,6 +171,8 @@ function advance(s: FeatureState, move: Exclude<Move, { action: "create" }>): Fe
       if (!stage) return `${s.stage} has no next Stage`;
       return { ...s, links, stage };
     }
+    case "abandon":
+      return { ...s, gate: null, done: true, abandoned: true };
     case "fix":
     case "done": {
       if (s.gate !== "review") return `the review Gate is not waiting: complete ${s.stage} first`;

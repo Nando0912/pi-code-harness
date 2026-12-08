@@ -49,6 +49,7 @@ function latestFeature(features: FeatureState[]): FeatureState | null {
 
 /** What the model must do next for this Feature: run a Stage, or hold a Gate. */
 export function nextStep(f: FeatureState): string {
+  if (f.abandoned) return `Feature ${f.feature} was abandoned. Tell the user in one line, then wait for the next request.`;
   if (f.done) return `Feature ${f.feature} is done. Suggest /skill:retro to the user in one line, then wait for the next request.`;
   if (f.gate === "review") {
     return [
@@ -78,7 +79,7 @@ export function nextStep(f: FeatureState): string {
 }
 
 function featureSection(f: FeatureState): string {
-  return `### Active Feature: ${f.feature} (Stage: ${f.stage})\n${nextStep(f)}\nIf the user's message clearly concerns a different Feature than ${f.feature}, ask which Feature they mean before doing anything.\nOnly harness_advance changes Feature State; never edit its files directly.`;
+  return `### Active Feature: ${f.feature} (Stage: ${f.stage})\n${nextStep(f)}\nIf the user's message clearly concerns a different Feature than ${f.feature}, ask which Feature they mean before doing anything.\nOnly if the user explicitly asks to abandon or drop ${f.feature}, call harness_advance with action "abandon"; never abandon a Feature on your own.\nOnly harness_advance changes Feature State; never edit its files directly.`;
 }
 
 /** A repo is initialized once /harness-init has run: it has a glossary or a specs folder. */
@@ -98,7 +99,7 @@ export async function autopilotTurn(input: { cwd: string; message: string; fs: F
   const configured = await input.fs.exists(path.join(input.cwd, TRACKER_CONFIG));
   const finished = latestFeature(read.features);
   const retro =
-    finished?.done === true
+    finished?.done === true && finished.abandoned !== true
       ? `\nFeature ${finished.feature} was just finished. If you have not suggested it yet, suggest /skill:retro to the user in one line.`
       : "";
   return `${TRIAGE_SECTION}\n\n${NO_FEATURE}${configured ? "" : `\n${SETUP_FIRST}`}${retro}`;

@@ -56,7 +56,7 @@ async function piInstall(pi: ExtensionAPI, source: string): Promise<{ ok: boolea
   return { ok: false, output };
 }
 
-const ACTIONS = ["create", "complete", "approve", "rework", "fix", "done"] as const;
+const ACTIONS = ["create", "complete", "approve", "rework", "fix", "done", "abandon"] as const;
 /** A `{type: "string", enum}` schema, the shape Pi's own StringEnum produces (works with every provider). */
 const stringEnum = <T extends readonly string[]>(values: T, description: string) =>
   Type.Unsafe<T[number]>({ type: "string", enum: [...values], description });
@@ -68,6 +68,8 @@ function toMove(p: { action: (typeof ACTIONS)[number]; feature?: string; stage?:
       return p.feature ? { action: "create", feature: p.feature } : 'action "create" needs feature (a short slug)';
     case "complete":
       return p.stage ? { action: "complete", stage: p.stage, ...(p.link ? { link: p.link } : {}) } : 'action "complete" needs stage';
+    case "abandon":
+      return p.feature ? { action: "abandon", feature: p.feature } : { action: "abandon" };
     default:
       return { action: p.action };
   }
@@ -180,14 +182,14 @@ export default function harness(pi: ExtensionAPI): void {
     name: "harness_advance",
     label: "Harness: advance Feature",
     description:
-      "Change the active Feature's State in the pi-code-harness workflow: create a Feature, complete its current Stage, or record the user's reply at a Gate (approve or rework; fix or done at the review Gate). Rejects any move that skips a Stage or a Gate.",
+      "Change the active Feature's State in the pi-code-harness workflow: create a Feature, complete its current Stage, record the user's reply at a Gate (approve or rework; fix or done at the review Gate), or abandon the active Feature when the user explicitly asks. Rejects any move that skips a Stage or a Gate.",
     promptSnippet: "Create or advance the active Feature in the pi-code-harness workflow",
     promptGuidelines: [
       "Use harness_advance only as the pi-code-harness Autopilot section instructs; never edit .pi/harness/features files directly.",
     ],
     parameters: Type.Object({
-      action: stringEnum(ACTIONS, "create a Feature, complete its current Stage, approve/rework a planning Gate, or fix/done at the review Gate"),
-      feature: Type.Optional(Type.String({ description: "create: a short lowercase slug, e.g. login-rate-limit" })),
+      action: stringEnum(ACTIONS, "create a Feature, complete its current Stage, approve/rework a grill/spec/tickets Gate, fix/done at the review Gate, or abandon the active Feature (only when the user explicitly asks)"),
+      feature: Type.Optional(Type.String({ description: "create: a short lowercase slug, e.g. login-rate-limit; abandon: the active Feature's name (optional)" })),
       stage: Type.Optional(stringEnum(STAGES, "complete: the Stage whose work is finished")),
       link: Type.Optional(Type.String({ description: "complete: where the Stage's output lives (tracker URL or path)" })),
     }),

@@ -138,7 +138,8 @@ After the tickets, tdd, implement and code-review run without stopping; the revi
 the commit the Feature started from. Then it asks "Fix them now, or mark the Feature done?": fixing goes back
 through implement and reviews again; done closes the Feature and suggests `/skill:retro`.
 Only one Feature is active at a time: the Autopilot continues the most recently changed one that isn't done,
-and asks which Feature you mean when your message is about another one. The
+and asks which Feature you mean when your message is about another one. Changed your mind? Say "abandon this Feature":
+it is kept in `.pi/harness/features/` marked as abandoned, and you can start a new one. The
 model can only change Feature State through the `harness_advance` tool, which rejects skipping a stage or Gate.
 
 `/harness-autopilot off` turns it off for this repo, `/harness-autopilot on` turns it back on, and

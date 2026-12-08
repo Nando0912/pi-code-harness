@@ -205,3 +205,41 @@ describe("one active Feature", () => {
     expect((await move({ action: "create", feature: "billing" })).ok).toBe(true);
   });
 });
+
+describe("abandoning a Feature", () => {
+  beforeEach(async () => {
+    await configureTracker();
+    await move({ action: "create", feature: "dark-mode" });
+  });
+
+  it("works at a Stage, keeps the Feature State marked abandoned, and frees the way for a new Feature", async () => {
+    expect((await move({ action: "abandon" })).ok).toBe(true);
+    expect(await stateOf("dark-mode")).toMatchObject({ stage: "grill", done: true, abandoned: true });
+    expect((await move({ action: "create", feature: "login" })).ok).toBe(true);
+  });
+
+  it("works while a Gate is waiting", async () => {
+    await move({ action: "complete", stage: "grill" });
+    expect((await move({ action: "abandon" })).ok).toBe(true);
+    expect(await stateOf("dark-mode")).toMatchObject({ gate: null, done: true, abandoned: true });
+  });
+
+  it("rejects naming a Feature that is not the active one", async () => {
+    const r = await move({ action: "abandon", feature: "login" });
+    expect(r.ok ? "" : r.error).toContain('"login" is not the active Feature; the active Feature is "dark-mode"');
+    expect((await stateOf("dark-mode")).done).toBe(false);
+    expect((await move({ action: "abandon", feature: "dark-mode" })).ok).toBe(true);
+  });
+
+  it("rejects abandon when no Feature is active", async () => {
+    await move({ action: "abandon" });
+    const r = await move({ action: "abandon" });
+    expect(r.ok ? "" : r.error).toBe("No active Feature: create one first");
+  });
+
+  it("still loads Feature State written before abandon existed", async () => {
+    const old = { feature: "legacy", stage: "grill", gate: null, gatesPassed: [], links: {}, startCommit: null, done: true, updatedAt: NOW };
+    await write(".pi/harness/features/legacy.json", JSON.stringify(old));
+    expect((await move({ action: "abandon" })).ok).toBe(true);
+  });
+});
