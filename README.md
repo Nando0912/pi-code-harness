@@ -61,17 +61,66 @@ MCP uses Pi's built-in support (`.pi/mcp.json` or `~/.pi/agent/mcp.json`). `/har
 Context7 and Playwright entries for you, pinned to `@upstash/context7-mcp@4.9.2` and
 `@playwright/mcp@0.0.86` (see `extensions/core/mcp.ts`). Existing entries are never changed.
 
-## First run in a repo
+## Commands
+
+The harness adds four commands. The `/skill:` stages do the building; these prepare the project and
+check it.
+
+### `/harness-setup`: install the tools (once per machine)
+
+Installs the two prerequisite extensions the package does not bundle:
+
+- `pi-subagents`: the `Agent` tool, used by `/skill:implement-spec` and `/skill:code-review`.
+- `rpiv-ask-user-question`: structured questions while grilling (optional).
+
+It asks before each install, uses pinned versions, then reloads Pi. `--yes` skips the questions.
+Run it right after installing the harness.
+
+### `/harness-init`: prepare the project (once per repo)
+
+Creates only what is missing and never overwrites a file:
+
+- `GLOSSARY.md`, `docs/adr/`, `docs/specs/`, `tickets/`: where the PLAN stages write their output.
+- `AGENTS.md` with a `## Commands` stub, so the agent knows how to run your tests, typecheck, lint and dev
+  server. It only adds the stub to an existing `AGENTS.md`, and leaves a `CLAUDE.md`-only repo alone.
+- `.pi/mcp.json` with Context7 (library docs) and Playwright (browser) at pinned versions.
+
+Running it again changes nothing. Run it the first time you use the workflow in a repo, then replace every
+`<command>` placeholder in `AGENTS.md` with your real commands.
+
+### `/harness-doctor`: check the setup (any time)
+
+Checks the workflow's tool shed. Each item gets PASS or FAIL, and every FAIL prints its exact fix:
+
+- the vendored skills are loaded
+- the subagents extension and the question UI are installed
+- the Context7 and browser MCP servers are configured
+- `AGENTS.md` lists real commands (a `<command>` placeholder fails)
+- the folder is a git repo
+- the docs folders exist
+
+It only reads, never changes anything. Run it after `/harness-init` until everything passes, and whenever
+something seems off.
+
+### `/workflow`: where am I, and what's next? (any time)
+
+Loads the `strategic-workflow` skill, looks at what is on disk (specs in `docs/specs/`, open tickets in
+`tickets/`, `git status`), tells you which stage you are at, and gives you the single next command to run.
+`/workflow <feature idea>` points you to `/skill:grill-with-docs <feature idea>`. Use it when you start a
+session, come back after a break, or are unsure which stage you are in.
+
+### First session
 
 ```text
-/harness-setup    install the missing prerequisite extensions (pinned), then reload
-/harness-init     scaffold GLOSSARY.md, docs/adr, docs/specs, tickets, AGENTS.md commands, .pi/mcp.json
-/harness-doctor   check the tool shed; every failure prints the exact fix
-/workflow         tell me which stage I am at and the next command
+/harness-setup                  # 1. tools (once per machine)
+/harness-init                   # 2. scaffold the repo (once per repo)
+                                #    then replace each <command> in AGENTS.md with your real command
+/harness-doctor                 # 3. everything PASS?
+/workflow add user login        # 4. → /skill:grill-with-docs add user login
 ```
 
-`/harness-init` never overwrites a file. Fill in the commands it stubs in `AGENTS.md`
-(`test`, `test <file>`, `typecheck`, `lint`, `dev`).
+From there, follow the stages below: grill → `/skill:to-spec` → `/skill:to-tickets` → `/skill:implement`
+per ticket → `/skill:code-review` → `/skill:retro`.
 
 ## Stages
 
