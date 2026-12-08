@@ -178,6 +178,8 @@ describe("build chain and the review Gate", () => {
     await toReviewGate();
     const r2 = await move({ action: "approve" });
     expect(r2.ok ? "" : r2.error).toContain('at the review Gate, use "fix" or "done"');
+    const r3 = await move({ action: "complete", stage: "code-review" });
+    expect(r3.ok ? "" : r3.error).toContain('the review Gate is waiting: ask the user, then "fix" or "done"');
     expect((await stateOf("login")).gate).toBe("review");
   });
 });

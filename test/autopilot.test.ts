@@ -187,10 +187,32 @@ describe("autopilotTurn through the build and review", () => {
     expect(section).toContain('action "done"');
   });
 
-  it("after done, the next step suggests /skill:retro in one line", async () => {
+  it("after done, the next turn suggests /skill:retro in one line", async () => {
     await move({ action: "complete", stage: "code-review" });
     const r = await move({ action: "done" });
     expect(r.ok && nextStep(r.state)).toContain("/skill:retro");
+    const section = await turn("thanks");
+    expect(section).toContain("No active Feature");
+    expect(section).toContain("Feature login was just finished");
+    expect(section).toContain("/skill:retro");
+  });
+
+  it("tells the model how to map a reply at the review Gate", async () => {
+    await move({ action: "complete", stage: "code-review" });
+    const section = await turn("yes");
+    expect(section).toContain('If the reply is not clearly fix or done, ask the question again');
+  });
+
+  it("says when there is no start commit to review from", async () => {
+    await fsp.rm(path.join(cwd, ".pi"), { recursive: true });
+    await applyMove({ cwd, fs: nodeFs, move: { action: "create", feature: "nogit" }, now: "2026-12-08T10:00:00.000Z", headCommit: null });
+    for (const stage of ["grill", "spec", "tickets"] as const) {
+      await move({ action: "complete", stage });
+      await move({ action: "approve" });
+    }
+    await move({ action: "complete", stage: "tdd" });
+    await move({ action: "complete", stage: "implement" });
+    expect(await turn("go on")).toContain("no start commit was recorded");
   });
 });
 

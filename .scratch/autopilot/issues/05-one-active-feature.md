@@ -6,7 +6,7 @@ Spec: docs/specs/autopilot.md
 
 **Blocked by:** 03.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] With several Features, the most recently changed not-done one is active
 - [x] Done Features are never chosen

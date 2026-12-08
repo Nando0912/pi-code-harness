@@ -6,7 +6,7 @@ Spec: docs/specs/autopilot.md
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Creating a Feature persists slug, Stage, start commit and timestamp
 - [x] Setup is the first Stage only when tracker config is missing

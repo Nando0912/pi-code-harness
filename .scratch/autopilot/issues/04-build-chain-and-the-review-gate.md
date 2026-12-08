@@ -6,7 +6,7 @@ Spec: docs/specs/autopilot.md
 
 **Blocked by:** 03.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] tdd, implement and code-review advance without a Gate
 - [x] The code-review instruction names the Feature's start commit as the review base

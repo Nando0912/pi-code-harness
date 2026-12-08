@@ -153,6 +153,7 @@ export async function applyMove(input: {
 function advance(s: FeatureState, move: Exclude<Move, { action: "create" }>): FeatureState | string {
   switch (move.action) {
     case "complete": {
+      if (s.gate === "review") return 'the review Gate is waiting: ask the user, then "fix" or "done"';
       if (s.gate !== null) return `the ${s.gate} Gate is waiting: ask the user, then approve or rework`;
       if (move.stage !== s.stage) return `cannot complete ${move.stage}: the current Stage is ${s.stage}; complete ${s.stage} first`;
       const links = move.link ? { ...s.links, [s.stage]: move.link } : s.links;

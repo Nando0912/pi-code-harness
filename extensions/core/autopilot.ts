@@ -42,6 +42,11 @@ const GATE_QUESTION: Record<Gate, string> = {
   review: "Fix them now, or mark the Feature done?",
 };
 
+/** The most recently changed Feature, done or not. */
+function latestFeature(features: FeatureState[]): FeatureState | null {
+  return [...features].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null;
+}
+
 /** What the model must do next for this Feature: run a Stage, or hold a Gate. */
 export function nextStep(f: FeatureState): string {
   if (f.done) return `Feature ${f.feature} is done. Suggest /skill:retro to the user in one line, then wait for the next request.`;
@@ -50,6 +55,7 @@ export function nextStep(f: FeatureState): string {
       `Gate waiting: review. Report the review findings, then ask the user exactly: "${GATE_QUESTION.review}" and wait for the reply.`,
       `- To fix them: call harness_advance with action "fix", fix the findings with /skill:implement, then complete implement and code-review again.`,
       `- To finish: call harness_advance with action "done".`,
+      `If the reply is not clearly fix or done, ask the question again.`,
     ].join("\n");
   }
   if (f.gate !== null) {
@@ -59,7 +65,12 @@ export function nextStep(f: FeatureState): string {
       `- Any other reply is feedback: call harness_advance with action "rework", rework the ${f.stage} Stage with it, then complete it again.`,
     ].join("\n");
   }
-  const base = f.stage === "code-review" && f.startCommit ? ` reviewing the changes since ${f.startCommit}, the commit this Feature started from` : "";
+  const base =
+    f.stage !== "code-review"
+      ? ""
+      : f.startCommit
+        ? ` reviewing the changes since ${f.startCommit}, the commit this Feature started from`
+        : " (no start commit was recorded, because this was not a git repo when the Feature started: ask the user which changes to review)";
   return [
     `Next: run ${SKILL[f.stage]} for this Feature${base}.`,
     `When its work is finished, call harness_advance with action "complete" and stage "${f.stage}" (add link: where its output lives, when it has one).`,
@@ -85,7 +96,12 @@ export async function autopilotTurn(input: { cwd: string; message: string; fs: F
   const active = activeFeature(read.features);
   if (active !== null) return `${TRIAGE_SECTION}\n\n${featureSection(active)}`;
   const configured = await input.fs.exists(path.join(input.cwd, TRACKER_CONFIG));
-  return `${TRIAGE_SECTION}\n\n${NO_FEATURE}${configured ? "" : `\n${SETUP_FIRST}`}`;
+  const finished = latestFeature(read.features);
+  const retro =
+    finished?.done === true
+      ? `\nFeature ${finished.feature} was just finished. If you have not suggested it yet, suggest /skill:retro to the user in one line.`
+      : "";
+  return `${TRIAGE_SECTION}\n\n${NO_FEATURE}${configured ? "" : `\n${SETUP_FIRST}`}${retro}`;
 }
 
 /** Per-repo, personal settings file (gitignored by /harness-init). */

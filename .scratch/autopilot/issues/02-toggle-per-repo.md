@@ -6,7 +6,7 @@ Spec: docs/specs/autopilot.md
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `off` writes the toggle and `autopilotTurn` then returns `null`
 - [x] `on` clears it and the section comes back
