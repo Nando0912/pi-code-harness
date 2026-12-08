@@ -139,6 +139,21 @@ describe("init", () => {
     expect(await fsp.readFile(path.join(cwd, "AGENTS.md"), "utf8")).toBe(agents);
   });
 
+  it("gitignores the personal Autopilot toggle once, keeping existing lines", async () => {
+    await write(".gitignore", "node_modules/");
+    const first = await runInit({ cwd, fs: nodeFs });
+    expect(await fsp.readFile(path.join(cwd, ".gitignore"), "utf8")).toBe("node_modules/\n.pi/harness.json\n");
+    expect(first.created).toContain(".gitignore (added .pi/harness.json)");
+    const second = await runInit({ cwd, fs: nodeFs });
+    expect(await fsp.readFile(path.join(cwd, ".gitignore"), "utf8")).toBe("node_modules/\n.pi/harness.json\n");
+    expect(second.created).toEqual([]);
+  });
+
+  it("creates .gitignore with the toggle line when there is none", async () => {
+    await runInit({ cwd, fs: nodeFs });
+    expect(await fsp.readFile(path.join(cwd, ".gitignore"), "utf8")).toBe(".pi/harness.json\n");
+  });
+
   it("never overwrites an existing GLOSSARY.md", async () => {
     await write("GLOSSARY.md", "mine");
     await runInit({ cwd, fs: nodeFs });

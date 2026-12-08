@@ -8,10 +8,10 @@ Spec: docs/specs/autopilot.md
 
 **Status:** ready-for-agent
 
-- [ ] `off` writes the toggle and `autopilotTurn` then returns `null`
-- [ ] `on` clears it and the section comes back
-- [ ] Missing file or key means on
-- [ ] `status` names the state and the reason
-- [ ] Existing keys in `.pi/harness.json` are kept; invalid JSON is reported, never overwritten
-- [ ] `/harness-init` adds the ignore line once; a second run changes nothing
-- [ ] README Commands section documents `/harness-autopilot`
+- [x] `off` writes the toggle and `autopilotTurn` then returns `null`
+- [x] `on` clears it and the section comes back
+- [x] Missing file or key means on
+- [x] `status` names the state and the reason
+- [x] Existing keys in `.pi/harness.json` are kept; invalid JSON is reported, never overwritten
+- [x] `/harness-init` adds the ignore line once; a second run changes nothing
+- [x] README Commands section documents `/harness-autopilot`

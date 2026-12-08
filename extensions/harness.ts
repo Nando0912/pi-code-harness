@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { autopilotTurn } from "./core/autopilot.ts";
+import { autopilotStatus, autopilotTurn, setAutopilot } from "./core/autopilot.ts";
 import { formatDoctor, runDoctor } from "./core/doctor.ts";
 import { nodeFs } from "./core/fs.ts";
 import { formatInit, runInit } from "./core/init.ts";
@@ -123,10 +123,28 @@ export default function harness(pi: ExtensionAPI): void {
   });
 
   pi.registerCommand("harness-init", {
-    description: "Create the missing harness scaffold (GLOSSARY.md, docs/, tickets/, AGENTS.md commands, .pi/mcp.json)",
+    description: "Create the missing harness scaffold (GLOSSARY.md, docs/, tickets/, AGENTS.md commands, .pi/mcp.json, .gitignore)",
     handler: async (_args, ctx) => {
       const result = await runInit({ cwd: ctx.cwd, fs: nodeFs });
       ctx.ui.notify(formatInit(result), result.errors.length > 0 ? "error" : "info");
+    },
+  });
+
+  pi.registerCommand("harness-autopilot", {
+    description: "Turn the Autopilot on or off for this repo, or show its status: on | off | status",
+    handler: async (args, ctx) => {
+      const action = (args ?? "").trim() || "status";
+      if (action === "on" || action === "off") {
+        const r = await setAutopilot({ cwd: ctx.cwd, fs: nodeFs, on: action === "on" });
+        if (!r.ok) {
+          ctx.ui.notify(r.error, "error");
+          return;
+        }
+      } else if (action !== "status") {
+        ctx.ui.notify("Usage: /harness-autopilot on | off | status", "warning");
+        return;
+      }
+      ctx.ui.notify((await autopilotStatus({ cwd: ctx.cwd, fs: nodeFs })).text, "info");
     },
   });
 }

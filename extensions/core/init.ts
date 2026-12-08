@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import type { FsPort } from "./fs.ts";
+import { TOGGLE_FILE } from "./autopilot.ts";
 import { mcpServerEntry } from "./mcp.ts";
 
 export interface InitResult {
@@ -62,6 +63,7 @@ export async function runInit(input: { cwd: string; fs: FsPort }): Promise<InitR
   }
 
   await mergeMcp(at(".pi/mcp.json"), fs, r);
+  await ignoreToggle(at(".gitignore"), fs, r);
   return r;
 }
 
@@ -93,6 +95,18 @@ async function mergeMcp(file: string, fs: FsPort, r: InitResult): Promise<void> 
   for (const name of added) servers[name] = MCP_DEFAULTS[name];
   await fs.writeText(file, `${JSON.stringify({ ...config, mcpServers: servers }, null, 2)}\n`);
   r.created.push(`${label} (added ${added.join(", ")})`);
+}
+
+/** The Autopilot on/off choice is personal, so it stays out of git. */
+async function ignoreToggle(file: string, fs: FsPort, r: InitResult): Promise<void> {
+  const text = (await fs.readText(file)) ?? "";
+  if (text.split(/\r?\n/).some((line) => line.trim() === TOGGLE_FILE)) {
+    r.skipped.push(`.gitignore (${TOGGLE_FILE} present)`);
+    return;
+  }
+  const prefix = text === "" ? "" : text.replace(/\n*$/, "\n");
+  await fs.writeText(file, `${prefix}${TOGGLE_FILE}\n`);
+  r.created.push(`.gitignore (added ${TOGGLE_FILE})`);
 }
 
 export function formatInit(r: InitResult): string {

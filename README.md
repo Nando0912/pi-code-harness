@@ -84,6 +84,7 @@ Creates only what is missing and never overwrites a file:
 - `AGENTS.md` with a `## Commands` stub, so the agent knows how to run your tests, typecheck, lint and dev
   server. It only adds the stub to an existing `AGENTS.md`, and leaves a `CLAUDE.md`-only repo alone.
 - `.pi/mcp.json` with Context7 (library docs) and Playwright (browser) at pinned versions.
+- A `.pi/harness.json` line in `.gitignore`: your personal Autopilot on/off choice stays out of git.
 
 Running it again changes nothing. Run it the first time you use the workflow in a repo, then replace every
 `<command>` placeholder in `AGENTS.md` with your real commands.
@@ -129,6 +130,10 @@ triages first: questions, explanations and trivial edits are answered directly; 
 request starts the workflow at `/skill:grill-with-docs`. When it can't tell, it asks "Start a feature for
 this, or just answer?". A message that starts with `/` (for example `/skill:tdd`) runs exactly as typed,
 without the Autopilot.
+
+`/harness-autopilot off` turns it off for this repo, `/harness-autopilot on` turns it back on, and
+`/harness-autopilot status` (or no argument) says whether it is on and why. The choice is stored in
+`.pi/harness.json`, which `/harness-init` keeps out of git.
 
 ## Stages
 
