@@ -132,3 +132,52 @@ describe("moves that are not allowed", () => {
     expect(await fsp.readFile(path.join(cwd, ".pi/harness/features/login.json"), "utf8")).toBe("{ broken");
   });
 });
+
+describe("build chain and the review Gate", () => {
+  beforeEach(async () => {
+    await configureTracker();
+    await move({ action: "create", feature: "login" });
+    for (const stage of ["grill", "spec", "tickets"] as const) {
+      await move({ action: "complete", stage });
+      await move({ action: "approve" });
+    }
+  });
+
+  it("tdd, implement and code-review advance without a Gate until the review Gate", async () => {
+    await move({ action: "complete", stage: "tdd" });
+    expect(await stateOf("login")).toMatchObject({ stage: "implement", gate: null });
+    await move({ action: "complete", stage: "implement" });
+    expect(await stateOf("login")).toMatchObject({ stage: "code-review", gate: null });
+    await move({ action: "complete", stage: "code-review" });
+    expect(await stateOf("login")).toMatchObject({ stage: "code-review", gate: "review", done: false });
+  });
+
+  const toReviewGate = async () => {
+    for (const stage of ["tdd", "implement", "code-review"] as const) await move({ action: "complete", stage });
+  };
+
+  it('"fix" returns to implement, and a new review follows', async () => {
+    await toReviewGate();
+    expect((await move({ action: "fix" })).ok).toBe(true);
+    expect(await stateOf("login")).toMatchObject({ stage: "implement", gate: null, done: false });
+    await move({ action: "complete", stage: "implement" });
+    await move({ action: "complete", stage: "code-review" });
+    expect(await stateOf("login")).toMatchObject({ gate: "review" });
+  });
+
+  it('"done" closes the Feature', async () => {
+    await toReviewGate();
+    expect((await move({ action: "done" })).ok).toBe(true);
+    expect(await stateOf("login")).toMatchObject({ done: true, gate: null, gatesPassed: ["grill", "spec", "tickets", "review"] });
+  });
+
+  it("rejects fix/done before the review Gate, and approve/rework at it", async () => {
+    const r1 = await move({ action: "done" });
+    expect(r1.ok).toBe(false);
+    expect(r1.ok ? "" : r1.error).toContain("the review Gate is not waiting");
+    await toReviewGate();
+    const r2 = await move({ action: "approve" });
+    expect(r2.ok ? "" : r2.error).toContain('at the review Gate, use "fix" or "done"');
+    expect((await stateOf("login")).gate).toBe("review");
+  });
+});

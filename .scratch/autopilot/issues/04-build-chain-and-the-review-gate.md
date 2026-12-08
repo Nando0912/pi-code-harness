@@ -8,9 +8,9 @@ Spec: docs/specs/autopilot.md
 
 **Status:** ready-for-agent
 
-- [ ] tdd, implement and code-review advance without a Gate
-- [ ] The code-review instruction names the Feature's start commit as the review base
-- [ ] The review Gate asks the exact question
-- [ ] "fix" returns to implement and leads to a new review
-- [ ] "done" marks the Feature done and the next turn suggests `/skill:retro`
-- [ ] Skips past the review Gate are rejected
+- [x] tdd, implement and code-review advance without a Gate
+- [x] The code-review instruction names the Feature's start commit as the review base
+- [x] The review Gate asks the exact question
+- [x] "fix" returns to implement and leads to a new review
+- [x] "done" marks the Feature done and the next turn suggests `/skill:retro`
+- [x] Skips past the review Gate are rejected

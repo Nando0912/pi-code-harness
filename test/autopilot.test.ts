@@ -3,7 +3,7 @@ import * as fsp from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { nodeFs } from "../extensions/core/fs.ts";
-import { autopilotStatus, autopilotTurn, setAutopilot } from "../extensions/core/autopilot.ts";
+import { autopilotStatus, autopilotTurn, nextStep, setAutopilot } from "../extensions/core/autopilot.ts";
 import { applyMove, type Move } from "../extensions/core/feature.ts";
 
 const UNSURE = "Start a feature for this, or just answer?";
@@ -156,5 +156,40 @@ describe("autopilotTurn with a Feature", () => {
   it("status names the active Feature and its Stage", async () => {
     await move({ action: "create", feature: "login" });
     expect((await autopilotStatus({ cwd, fs: nodeFs })).text).toBe("Autopilot: on\nActive Feature: login (Stage: setup)");
+  });
+});
+
+describe("autopilotTurn through the build and review", () => {
+  const move = (m: Move) => applyMove({ cwd, fs: nodeFs, move: m, now: "2026-12-08T10:00:00.000Z", headCommit: "abc1234" });
+  beforeEach(async () => {
+    await write("GLOSSARY.md", "# Glossary\n");
+    await write("docs/agents/issue-tracker.md", "local\n");
+    await move({ action: "create", feature: "login" });
+    for (const stage of ["grill", "spec", "tickets"] as const) {
+      await move({ action: "complete", stage });
+      await move({ action: "approve" });
+    }
+    await move({ action: "complete", stage: "tdd" });
+    await move({ action: "complete", stage: "implement" });
+  });
+
+  it("code-review reviews from the Feature's start commit", async () => {
+    const section = await turn("go on");
+    expect(section).toContain("/skill:code-review");
+    expect(section).toContain("abc1234");
+  });
+
+  it("the review Gate asks the exact question and names fix and done", async () => {
+    await move({ action: "complete", stage: "code-review" });
+    const section = await turn("go on");
+    expect(section).toContain('"Fix them now, or mark the Feature done?"');
+    expect(section).toContain('action "fix"');
+    expect(section).toContain('action "done"');
+  });
+
+  it("after done, the next step suggests /skill:retro in one line", async () => {
+    await move({ action: "complete", stage: "code-review" });
+    const r = await move({ action: "done" });
+    expect(r.ok && nextStep(r.state)).toContain("/skill:retro");
   });
 });

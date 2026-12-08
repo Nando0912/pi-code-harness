@@ -133,7 +133,10 @@ without the Autopilot.
 
 Each piece of work is a Feature. The Autopilot records where it stands in `.pi/harness/features/<feature>.json`
 (commit it, so your team sees it too) and stops at each Gate for your approval: end of grill, the spec, and
-the tickets. Reply "approve" or "yes" to move on; anything else is feedback and that stage is reworked. The
+the tickets. Reply "approve" or "yes" to move on; anything else is feedback and that stage is reworked.
+After the tickets, tdd, implement and code-review run without stopping; the review covers everything since
+the commit the Feature started from. Then it asks "Fix them now, or mark the Feature done?": fixing goes back
+through implement and reviews again; done closes the Feature and suggests `/skill:retro`. The
 model can only change Feature State through the `harness_advance` tool, which rejects skipping a stage or Gate.
 
 `/harness-autopilot off` turns it off for this repo, `/harness-autopilot on` turns it back on, and

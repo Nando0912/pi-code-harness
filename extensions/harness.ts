@@ -56,7 +56,7 @@ async function piInstall(pi: ExtensionAPI, source: string): Promise<{ ok: boolea
   return { ok: false, output };
 }
 
-const ACTIONS = ["create", "complete", "approve", "rework"] as const;
+const ACTIONS = ["create", "complete", "approve", "rework", "fix", "done"] as const;
 /** A `{type: "string", enum}` schema, the shape Pi's own StringEnum produces (works with every provider). */
 const stringEnum = <T extends readonly string[]>(values: T, description: string) =>
   Type.Unsafe<T[number]>({ type: "string", enum: [...values], description });
@@ -180,13 +180,13 @@ export default function harness(pi: ExtensionAPI): void {
     name: "harness_advance",
     label: "Harness: advance Feature",
     description:
-      "Change the active Feature's State in the pi-code-harness workflow: create a Feature, complete its current Stage, or record the user's reply at a Gate (approve or rework). Rejects any move that skips a Stage or a Gate.",
+      "Change the active Feature's State in the pi-code-harness workflow: create a Feature, complete its current Stage, or record the user's reply at a Gate (approve or rework; fix or done at the review Gate). Rejects any move that skips a Stage or a Gate.",
     promptSnippet: "Create or advance the active Feature in the pi-code-harness workflow",
     promptGuidelines: [
       "Use harness_advance only as the pi-code-harness Autopilot section instructs; never edit .pi/harness/features files directly.",
     ],
     parameters: Type.Object({
-      action: stringEnum(ACTIONS, "create a Feature, complete its current Stage, or approve/rework the waiting Gate"),
+      action: stringEnum(ACTIONS, "create a Feature, complete its current Stage, approve/rework a planning Gate, or fix/done at the review Gate"),
       feature: Type.Optional(Type.String({ description: "create: a short lowercase slug, e.g. login-rate-limit" })),
       stage: Type.Optional(stringEnum(STAGES, "complete: the Stage whose work is finished")),
       link: Type.Optional(Type.String({ description: "complete: where the Stage's output lives (tracker URL or path)" })),

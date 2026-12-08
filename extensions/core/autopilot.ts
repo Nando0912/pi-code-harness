@@ -39,10 +39,19 @@ const GATE_QUESTION: Record<Gate, string> = {
   grill: "Do we have a shared understanding?",
   spec: "Do you approve the spec?",
   tickets: "Do you approve the tickets?",
+  review: "Fix them now, or mark the Feature done?",
 };
 
 /** What the model must do next for this Feature: run a Stage, or hold a Gate. */
 export function nextStep(f: FeatureState): string {
+  if (f.done) return `Feature ${f.feature} is done. Suggest /skill:retro to the user in one line, then wait for the next request.`;
+  if (f.gate === "review") {
+    return [
+      `Gate waiting: review. Report the review findings, then ask the user exactly: "${GATE_QUESTION.review}" and wait for the reply.`,
+      `- To fix them: call harness_advance with action "fix", fix the findings with /skill:implement, then complete implement and code-review again.`,
+      `- To finish: call harness_advance with action "done".`,
+    ].join("\n");
+  }
   if (f.gate !== null) {
     return [
       `Gate waiting: ${f.gate}. Ask the user exactly: "${GATE_QUESTION[f.gate]}" and wait for the reply.`,
@@ -50,8 +59,9 @@ export function nextStep(f: FeatureState): string {
       `- Any other reply is feedback: call harness_advance with action "rework", rework the ${f.stage} Stage with it, then complete it again.`,
     ].join("\n");
   }
+  const base = f.stage === "code-review" && f.startCommit ? ` reviewing the changes since ${f.startCommit}, the commit this Feature started from` : "";
   return [
-    `Next: run ${SKILL[f.stage]} for this Feature.`,
+    `Next: run ${SKILL[f.stage]} for this Feature${base}.`,
     `When its work is finished, call harness_advance with action "complete" and stage "${f.stage}" (add link: where its output lives, when it has one).`,
   ].join("\n");
 }

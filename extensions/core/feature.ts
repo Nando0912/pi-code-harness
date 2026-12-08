@@ -8,7 +8,7 @@ import type { FsPort } from "./fs.ts";
 
 export const STAGES = ["setup", "grill", "spec", "tickets", "tdd", "implement", "code-review"] as const;
 export type Stage = (typeof STAGES)[number];
-export const GATES = ["grill", "spec", "tickets"] as const;
+export const GATES = ["grill", "spec", "tickets", "review"] as const;
 export type Gate = (typeof GATES)[number];
 
 export interface FeatureState {
@@ -32,7 +32,11 @@ export type Move =
   /** The user approved the waiting Gate ("approve" or "yes"). */
   | { action: "approve" }
   /** The user replied with feedback at the waiting Gate: rework the current Stage. */
-  | { action: "rework" };
+  | { action: "rework" }
+  /** At the review Gate: fix the findings (back to implement, then review again). */
+  | { action: "fix" }
+  /** At the review Gate: mark the Feature done. */
+  | { action: "done" };
 
 export type MoveResult = { ok: true; state: FeatureState } | { ok: false; error: string };
 
@@ -42,7 +46,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** Stage order. A Stage with a Gate waits for approval before moving on. */
 const NEXT: Partial<Record<Stage, Stage>> = { setup: "grill", grill: "spec", spec: "tickets", tickets: "tdd", tdd: "implement", implement: "code-review" };
-const GATE_OF: Partial<Record<Stage, Gate>> = { grill: "grill", spec: "spec", tickets: "tickets" };
+const GATE_OF: Partial<Record<Stage, Gate>> = { grill: "grill", spec: "spec", tickets: "tickets", "code-review": "review" };
 
 const featureFile = (cwd: string, name: string) => path.join(cwd, FEATURES_DIR, `${name}.json`);
 
@@ -154,9 +158,16 @@ function advance(s: FeatureState, move: Exclude<Move, { action: "create" }>): Fe
       if (!stage) return `${s.stage} has no next Stage`;
       return { ...s, links, stage };
     }
+    case "fix":
+    case "done": {
+      if (s.gate !== "review") return `the review Gate is not waiting: complete ${s.stage} first`;
+      if (move.action === "fix") return { ...s, stage: "implement", gate: null };
+      return { ...s, gate: null, gatesPassed: [...s.gatesPassed, "review"], done: true };
+    }
     case "approve":
     case "rework": {
       if (s.gate === null) return `no Gate is waiting: complete ${s.stage} first`;
+      if (s.gate === "review") return 'at the review Gate, use "fix" or "done"';
       if (move.action === "rework") return { ...s, gate: null };
       const stage = NEXT[s.stage];
       if (!stage) return `${s.stage} has no next Stage`;
