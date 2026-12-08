@@ -237,9 +237,16 @@ describe("abandoning a Feature", () => {
     expect(r.ok ? "" : r.error).toBe("No active Feature: create one first");
   });
 
-  it("still loads Feature State written before abandon existed", async () => {
-    const old = { feature: "legacy", stage: "grill", gate: null, gatesPassed: [], links: {}, startCommit: null, done: true, updatedAt: NOW };
-    await write(".pi/harness/features/legacy.json", JSON.stringify(old));
-    expect((await move({ action: "abandon" })).ok).toBe(true);
+  it("still loads and abandons Feature State written before abandon existed", async () => {
+    await fsp.rm(path.join(cwd, ".pi"), { recursive: true });
+    const legacy = { feature: "legacy", stage: "spec", gate: null, gatesPassed: ["grill"], links: {}, startCommit: null, done: false, updatedAt: NOW };
+    await write(".pi/harness/features/legacy.json", JSON.stringify(legacy));
+    expect((await move({ action: "abandon", feature: "legacy" })).ok).toBe(true);
+    expect(await stateOf("legacy")).toMatchObject({ stage: "spec", done: true, abandoned: true });
+  });
+
+  it("the refusal to start a second Feature mentions abandoning", async () => {
+    const r = await move({ action: "create", feature: "login" });
+    expect(r.ok ? "" : r.error).toContain("abandon it");
   });
 });

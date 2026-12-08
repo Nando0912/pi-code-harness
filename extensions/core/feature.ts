@@ -125,7 +125,7 @@ export async function applyMove(input: {
     }
     const active = activeFeature(read.features);
     if (active !== null) {
-      return { ok: false, error: `Feature "${active.feature}" is still active: finish it (or mark it done at the review Gate) before starting another` };
+      return { ok: false, error: `Feature "${active.feature}" is still active: finish it, or abandon it if the user asks, before starting another` };
     }
     if (read.features.some((f) => f.feature === move.feature)) {
       return { ok: false, error: `A Feature named "${move.feature}" already exists: pick another name` };

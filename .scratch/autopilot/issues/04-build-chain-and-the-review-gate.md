@@ -12,5 +12,5 @@ Spec: docs/specs/autopilot.md
 - [x] The code-review instruction names the Feature's start commit as the review base
 - [x] The review Gate asks the exact question
 - [x] "fix" returns to implement and leads to a new review
-- [x] "done" marks the Feature done and the next turn suggests `/skill:retro`
+- [x] "done" marks the Feature done and the reply to that move suggests `/skill:retro` once (not repeated on later turns)
 - [x] Skips past the review Gate are rejected

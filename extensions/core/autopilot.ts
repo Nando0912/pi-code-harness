@@ -42,12 +42,10 @@ const GATE_QUESTION: Record<Gate, string> = {
   review: "Fix them now, or mark the Feature done?",
 };
 
-/** The most recently changed Feature, done or not. */
-function latestFeature(features: FeatureState[]): FeatureState | null {
-  return [...features].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null;
-}
-
-/** What the model must do next for this Feature: run a Stage, or hold a Gate. */
+/**
+ * What the model must do next for this Feature: run a Stage, hold a Gate, or (in the
+ * reply to the move that closed it) report a done or abandoned Feature once.
+ */
 export function nextStep(f: FeatureState): string {
   if (f.abandoned) return `Feature ${f.feature} was abandoned. Tell the user in one line, then wait for the next request.`;
   if (f.done) return `Feature ${f.feature} is done. Suggest /skill:retro to the user in one line, then wait for the next request.`;
@@ -97,12 +95,7 @@ export async function autopilotTurn(input: { cwd: string; message: string; fs: F
   const active = activeFeature(read.features);
   if (active !== null) return `${TRIAGE_SECTION}\n\n${featureSection(active)}`;
   const configured = await input.fs.exists(path.join(input.cwd, TRACKER_CONFIG));
-  const finished = latestFeature(read.features);
-  const retro =
-    finished?.done === true && finished.abandoned !== true
-      ? `\nFeature ${finished.feature} was just finished. If you have not suggested it yet, suggest /skill:retro to the user in one line.`
-      : "";
-  return `${TRIAGE_SECTION}\n\n${NO_FEATURE}${configured ? "" : `\n${SETUP_FIRST}`}${retro}`;
+  return `${TRIAGE_SECTION}\n\n${NO_FEATURE}${configured ? "" : `\n${SETUP_FIRST}`}`;
 }
 
 /** Per-repo, personal settings file (gitignored by /harness-init). */

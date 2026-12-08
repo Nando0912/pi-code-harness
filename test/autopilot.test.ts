@@ -187,14 +187,13 @@ describe("autopilotTurn through the build and review", () => {
     expect(section).toContain('action "done"');
   });
 
-  it("after done, the next turn suggests /skill:retro in one line", async () => {
+  it("done suggests /skill:retro once, in the reply to that move, and later turns don't repeat it", async () => {
     await move({ action: "complete", stage: "code-review" });
     const r = await move({ action: "done" });
-    expect(r.ok && nextStep(r.state)).toContain("/skill:retro");
+    expect(r.ok && nextStep(r.state)).toContain("Suggest /skill:retro to the user in one line");
     const section = await turn("thanks");
     expect(section).toContain("No active Feature");
-    expect(section).toContain("Feature login was just finished");
-    expect(section).toContain("/skill:retro");
+    expect(section).not.toContain("/skill:retro");
   });
 
   it("tells the model how to map a reply at the review Gate", async () => {
@@ -254,9 +253,8 @@ describe("abandoning in the Autopilot section", () => {
   });
 
   it("does not suggest retro after an abandoned Feature", async () => {
-    await move({ action: "abandon" });
-    const section = await turn("ok");
-    expect(section).toContain("No active Feature");
-    expect(section).not.toContain("/skill:retro");
+    const r = await move({ action: "abandon" });
+    expect(r.ok && nextStep(r.state)).toContain("was abandoned");
+    expect(r.ok && nextStep(r.state)).not.toContain("/skill:retro");
   });
 });

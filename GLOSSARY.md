@@ -21,7 +21,7 @@ A point between **Stages** where the **Autopilot** stops and waits for the user'
 _Avoid_: Checkpoint, approval step
 
 **Feature**:
-One unit of work the **Autopilot** carries through the **Stages**, from the message that started it to its code review. Only one **Feature** is active at a time.
+One unit of work the **Autopilot** carries through the **Stages**, from the message that started it until it is done or the user abandons it. Only one **Feature** is active at a time.
 _Avoid_: Task, project, epic
 
 **Feature State**:
