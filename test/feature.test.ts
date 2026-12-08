@@ -1,0 +1,134 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import * as fsp from "node:fs/promises";
+import * as os from "node:os";
+import * as path from "node:path";
+import { nodeFs } from "../extensions/core/fs.ts";
+import { applyMove, type Move } from "../extensions/core/feature.ts";
+
+const NOW = "2026-12-08T10:00:00.000Z";
+const COMMIT = "abc1234";
+
+let cwd: string;
+beforeEach(async () => {
+  cwd = await fsp.mkdtemp(path.join(os.tmpdir(), "feature-test-"));
+  await write("GLOSSARY.md", "# Glossary\n");
+});
+afterEach(async () => {
+  await fsp.rm(cwd, { recursive: true, force: true });
+});
+
+async function write(rel: string, text: string) {
+  const p = path.join(cwd, rel);
+  await fsp.mkdir(path.dirname(p), { recursive: true });
+  await fsp.writeFile(p, text);
+}
+const stateOf = async (name: string) =>
+  JSON.parse(await fsp.readFile(path.join(cwd, ".pi/harness/features", `${name}.json`), "utf8"));
+const move = (m: Move, now = NOW) => applyMove({ cwd, fs: nodeFs, move: m, now, headCommit: COMMIT });
+const configureTracker = () => write("docs/agents/issue-tracker.md", "local\n");
+
+describe("creating a Feature", () => {
+  it("persists slug, first Stage, start commit and timestamp; setup first when no tracker config", async () => {
+    const r = await move({ action: "create", feature: "login-rate-limit" });
+    expect(r.ok).toBe(true);
+    expect(await stateOf("login-rate-limit")).toEqual({
+      feature: "login-rate-limit",
+      stage: "setup",
+      gate: null,
+      gatesPassed: [],
+      links: {},
+      startCommit: COMMIT,
+      done: false,
+      updatedAt: NOW,
+    });
+  });
+
+  it("starts at grill when the tracker is configured", async () => {
+    await configureTracker();
+    await move({ action: "create", feature: "login-rate-limit" });
+    expect((await stateOf("login-rate-limit")).stage).toBe("grill");
+  });
+
+  it("setup has no Gate: completing it moves straight to grill", async () => {
+    await move({ action: "create", feature: "login" });
+    expect((await move({ action: "complete", stage: "setup" })).ok).toBe(true);
+    expect(await stateOf("login")).toMatchObject({ stage: "grill", gate: null });
+  });
+
+  it("rejects a name that is not a short slug", async () => {
+    for (const bad of ["../escape", "Has Spaces", "", "a/b"]) {
+      const r = await move({ action: "create", feature: bad });
+      expect(r.ok, bad).toBe(false);
+    }
+  });
+});
+
+describe("planning Stages and Gates", () => {
+  beforeEach(async () => {
+    await configureTracker();
+    await move({ action: "create", feature: "login" });
+  });
+
+  it("walks grill → Gate → spec → Gate → tickets → Gate, then the build starts at tdd", async () => {
+    for (const [stage, link] of [["grill", undefined], ["spec", "docs/specs/login.md"], ["tickets", ".scratch/login/issues"]] as const) {
+      const done = await move({ action: "complete", stage, link });
+      expect(done.ok, `complete ${stage}`).toBe(true);
+      expect(await stateOf("login")).toMatchObject({ stage, gate: stage });
+      expect((await move({ action: "approve" })).ok, `approve ${stage}`).toBe(true);
+    }
+    expect(await stateOf("login")).toMatchObject({
+      stage: "tdd",
+      gate: null,
+      gatesPassed: ["grill", "spec", "tickets"],
+      links: { spec: "docs/specs/login.md", tickets: ".scratch/login/issues" },
+    });
+  });
+
+  it("rework at a Gate keeps the Stage, and the Gate is asked again after it is completed again", async () => {
+    await move({ action: "complete", stage: "grill" });
+    expect((await move({ action: "rework" })).ok).toBe(true);
+    expect(await stateOf("login")).toMatchObject({ stage: "grill", gate: null, gatesPassed: [] });
+    await move({ action: "complete", stage: "grill" });
+    expect(await stateOf("login")).toMatchObject({ stage: "grill", gate: "grill" });
+  });
+});
+
+describe("moves that are not allowed", () => {
+  beforeEach(configureTracker);
+  const errorOf = async (m: Move) => {
+    const r = await move(m);
+    expect(r.ok).toBe(false);
+    return r.ok ? "" : r.error;
+  };
+
+  it("rejects skipping a Stage, naming the Stage that comes first", async () => {
+    await move({ action: "create", feature: "login" });
+    expect(await errorOf({ action: "complete", stage: "spec" })).toContain("complete grill first");
+    expect(await errorOf({ action: "complete", stage: "tdd" })).toContain("complete grill first");
+    expect((await stateOf("login")).stage).toBe("grill");
+  });
+
+  it("rejects moving on while a Gate is waiting, and approving with no Gate waiting", async () => {
+    await move({ action: "create", feature: "login" });
+    expect(await errorOf({ action: "approve" })).toContain("no Gate is waiting: complete grill first");
+    await move({ action: "complete", stage: "grill" });
+    expect(await errorOf({ action: "complete", stage: "spec" })).toContain("the grill Gate is waiting");
+  });
+
+  it("rejects every move but create when there is no active Feature", async () => {
+    expect(await errorOf({ action: "approve" })).toBe("No active Feature: create one first");
+  });
+
+  it("never overwrites an existing Feature of the same name", async () => {
+    await move({ action: "create", feature: "login" });
+    await move({ action: "complete", stage: "grill" });
+    expect(await errorOf({ action: "create", feature: "login" })).toContain("already exists");
+    expect((await stateOf("login")).gate).toBe("grill");
+  });
+
+  it("reports corrupt Feature State and leaves it untouched", async () => {
+    await write(".pi/harness/features/login.json", "{ broken");
+    expect(await errorOf({ action: "create", feature: "other" })).toContain("login.json is not valid JSON");
+    expect(await fsp.readFile(path.join(cwd, ".pi/harness/features/login.json"), "utf8")).toBe("{ broken");
+  });
+});

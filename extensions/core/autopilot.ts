@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import type { FsPort } from "./fs.ts";
+import { activeFeature, readFeatures, type FeatureState, type Gate, type Stage } from "./feature.ts";
 
 /**
  * The Autopilot (see GLOSSARY.md, ADR 0001): on every user message it returns a
@@ -15,8 +16,46 @@ You run the Strategic Programming Workflow for the user, so they never have to t
 
 ### Triage (do this first, every message)
 - A question, an explanation, or a trivial edit (typo, rename, one-line fix): answer or do it directly. Do not start a Feature.
-- A new feature, a bug, or a change request: start a Feature and load /skill:grill-with-docs with the user's request.
+- A new feature, a bug, or a change request: start a Feature (see below). Its first Stage is /skill:grill-with-docs with the user's request, after a one-time setup if the repo needs it.
 - If you cannot tell which: ask exactly "${UNSURE_QUESTION}" and wait for the answer.`;
+
+const NO_FEATURE = `### No active Feature
+To start one, call harness_advance with action "create" and feature set to a short lowercase slug naming the change (for example login-rate-limit), then follow the next step it returns.`;
+
+const SKILL: Record<Stage, string> = {
+  setup: "/skill:setup-matt-pocock-skills",
+  grill: "/skill:grill-with-docs",
+  spec: "/skill:to-spec",
+  tickets: "/skill:to-tickets",
+  tdd: "/skill:tdd",
+  implement: "/skill:implement",
+  "code-review": "/skill:code-review",
+};
+
+const GATE_QUESTION: Record<Gate, string> = {
+  grill: "Do we have a shared understanding?",
+  spec: "Do you approve the spec?",
+  tickets: "Do you approve the tickets?",
+};
+
+/** What the model must do next for this Feature: run a Stage, or hold a Gate. */
+export function nextStep(f: FeatureState): string {
+  if (f.gate !== null) {
+    return [
+      `Gate waiting: ${f.gate}. Ask the user exactly: "${GATE_QUESTION[f.gate]}" and wait for the reply.`,
+      `- If the reply is "approve" or "yes": call harness_advance with action "approve", then continue with the next Stage.`,
+      `- Any other reply is feedback: call harness_advance with action "rework", rework the ${f.stage} Stage with it, then complete it again.`,
+    ].join("\n");
+  }
+  return [
+    `Next: run ${SKILL[f.stage]} for this Feature.`,
+    `When its work is finished, call harness_advance with action "complete" and stage "${f.stage}" (add link: where its output lives, when it has one).`,
+  ].join("\n");
+}
+
+function featureSection(f: FeatureState): string {
+  return `### Active Feature: ${f.feature} (Stage: ${f.stage})\n${nextStep(f)}\nOnly harness_advance changes Feature State; never edit its files directly.`;
+}
 
 /** A repo is initialized once /harness-init has run: it has a glossary or a specs folder. */
 async function isInitialized(cwd: string, fs: FsPort): Promise<boolean> {
@@ -28,7 +67,10 @@ export async function autopilotTurn(input: { cwd: string; message: string; fs: F
   if (input.message.trimStart().startsWith("/")) return null;
   if (!(await isInitialized(input.cwd, input.fs))) return null;
   if ((await readToggle(input.cwd, input.fs)).on === false) return null;
-  return TRIAGE_SECTION;
+  const read = await readFeatures(input.cwd, input.fs);
+  if (!read.ok) return `${TRIAGE_SECTION}\n\n### Feature State error\n${read.error}\nTell the user; do not create or advance a Feature until it is fixed.`;
+  const active = activeFeature(read.features);
+  return `${TRIAGE_SECTION}\n\n${active === null ? NO_FEATURE : featureSection(active)}`;
 }
 
 /** Per-repo, personal settings file (gitignored by /harness-init). */
@@ -71,5 +113,9 @@ export async function autopilotStatus(input: { cwd: string; fs: FsPort }): Promi
   if (!toggle.on) {
     return { on: false, text: `Autopilot: off (turned off in ${TOGGLE_FILE}; /harness-autopilot on to resume)` };
   }
-  return { on: true, text: "Autopilot: on" };
+  const read = await readFeatures(input.cwd, input.fs);
+  if (!read.ok) return { on: true, text: `Autopilot: on (warning: ${read.error})` };
+  const active = activeFeature(read.features);
+  const feature = active === null ? "" : `\nActive Feature: ${active.feature} (Stage: ${active.stage}${active.gate ? `, ${active.gate} Gate waiting` : ""})`;
+  return { on: true, text: `Autopilot: on${feature}` };
 }

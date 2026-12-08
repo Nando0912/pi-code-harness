@@ -8,6 +8,8 @@ export interface FsPort {
   readText(p: string): Promise<string | null>;
   /** Writes the file, creating parent directories. */
   writeText(p: string, content: string): Promise<void>;
+  /** Names of the entries in a directory; empty when it does not exist. */
+  list(dir: string): Promise<string[]>;
 }
 
 export const nodeFs: FsPort = {
@@ -17,4 +19,5 @@ export const nodeFs: FsPort = {
     await fs.mkdir(path.dirname(p), { recursive: true });
     await fs.writeFile(p, content);
   },
+  list: (dir) => fs.readdir(dir).catch(() => []),
 };

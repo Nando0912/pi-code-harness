@@ -4,6 +4,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { nodeFs } from "../extensions/core/fs.ts";
 import { autopilotStatus, autopilotTurn, setAutopilot } from "../extensions/core/autopilot.ts";
+import { applyMove, type Move } from "../extensions/core/feature.ts";
 
 const UNSURE = "Start a feature for this, or just answer?";
 
@@ -90,5 +91,57 @@ describe("toggle", () => {
       on: false,
       text: "Autopilot: off (repo not initialized; run /harness-init)",
     });
+  });
+});
+
+describe("autopilotTurn with a Feature", () => {
+  const move = (m: Move) => applyMove({ cwd, fs: nodeFs, move: m, now: "2026-12-08T10:00:00.000Z", headCommit: "abc1234" });
+  beforeEach(async () => {
+    await write("GLOSSARY.md", "# Glossary\n");
+  });
+
+  it("with no active Feature, tells the model how to start one", async () => {
+    const section = await turn("add login");
+    expect(section).toContain("No active Feature");
+    expect(section).toContain('harness_advance with action "create"');
+  });
+
+  it("names setup as the next Stage when the tracker is not configured", async () => {
+    await move({ action: "create", feature: "login" });
+    const section = await turn("go on");
+    expect(section).toContain("Active Feature: login");
+    expect(section).toContain("/skill:setup-matt-pocock-skills");
+    expect(section).toContain('action "complete" and stage "setup"');
+  });
+
+  it("names the next Stage's skill", async () => {
+    await write("docs/agents/issue-tracker.md", "local\n");
+    await move({ action: "create", feature: "login" });
+    await move({ action: "complete", stage: "grill" });
+    await move({ action: "approve" });
+    const section = await turn("go on");
+    expect(section).toContain("Stage: spec");
+    expect(section).toContain("/skill:to-spec");
+  });
+
+  it("names the waiting Gate, its question, and how to pass or rework it", async () => {
+    await write("docs/agents/issue-tracker.md", "local\n");
+    await move({ action: "create", feature: "login" });
+    await move({ action: "complete", stage: "grill" });
+    const section = await turn("looks good");
+    expect(section).toContain("Gate waiting: grill");
+    expect(section).toContain("Do we have a shared understanding?");
+    expect(section).toContain('"approve" or "yes"');
+    expect(section).toContain('action "rework"');
+  });
+
+  it("reports corrupt Feature State instead of guessing", async () => {
+    await write(".pi/harness/features/login.json", "{ broken");
+    expect(await turn("go on")).toContain("login.json is not valid JSON");
+  });
+
+  it("status names the active Feature and its Stage", async () => {
+    await move({ action: "create", feature: "login" });
+    expect((await autopilotStatus({ cwd, fs: nodeFs })).text).toBe("Autopilot: on\nActive Feature: login (Stage: setup)");
   });
 });

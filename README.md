@@ -131,6 +131,11 @@ request starts the workflow at `/skill:grill-with-docs`. When it can't tell, it 
 this, or just answer?". A message that starts with `/` (for example `/skill:tdd`) runs exactly as typed,
 without the Autopilot.
 
+Each piece of work is a Feature. The Autopilot records where it stands in `.pi/harness/features/<feature>.json`
+(commit it, so your team sees it too) and stops at each Gate for your approval: end of grill, the spec, and
+the tickets. Reply "approve" or "yes" to move on; anything else is feedback and that stage is reworked. The
+model can only change Feature State through the `harness_advance` tool, which rejects skipping a stage or Gate.
+
 `/harness-autopilot off` turns it off for this repo, `/harness-autopilot on` turns it back on, and
 `/harness-autopilot status` (or no argument) says whether it is on and why. The choice is stored in
 `.pi/harness.json`, which `/harness-init` keeps out of git.

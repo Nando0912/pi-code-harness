@@ -8,11 +8,11 @@ Spec: docs/specs/autopilot.md
 
 **Status:** ready-for-agent
 
-- [ ] Creating a Feature persists slug, Stage, start commit and timestamp
-- [ ] Setup is the first Stage only when tracker config is missing
-- [ ] Every valid transition up to the tickets Gate is accepted and persisted
-- [ ] Every skip is rejected with a message naming the missing Stage or Gate
-- [ ] Gate pass advances; rework keeps the Stage and re-asks the Gate
-- [ ] Corrupt or missing Feature State is reported, never silently overwritten
-- [ ] `autopilotTurn` names the active Feature, its next Stage, and a pending Gate
-- [ ] The tool is registered in the extension
+- [x] Creating a Feature persists slug, Stage, start commit and timestamp
+- [x] Setup is the first Stage only when tracker config is missing
+- [x] Every valid transition up to the tickets Gate is accepted and persisted
+- [x] Every skip is rejected with a message naming the missing Stage or Gate
+- [x] Gate pass advances; rework keeps the Stage and re-asks the Gate
+- [x] Corrupt or missing Feature State is reported, never silently overwritten
+- [x] `autopilotTurn` names the active Feature, its next Stage, and a pending Gate
+- [x] The tool is registered in the extension

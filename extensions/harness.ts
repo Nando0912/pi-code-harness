@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { autopilotStatus, autopilotTurn, setAutopilot } from "./core/autopilot.ts";
+import { Type } from "typebox";
+import { autopilotStatus, autopilotTurn, nextStep, setAutopilot } from "./core/autopilot.ts";
+import { applyMove, type Move, type Stage } from "./core/feature.ts";
 import { formatDoctor, runDoctor } from "./core/doctor.ts";
 import { nodeFs } from "./core/fs.ts";
 import { formatInit, runInit } from "./core/init.ts";
@@ -52,6 +54,33 @@ async function piInstall(pi: ExtensionAPI, source: string): Promise<{ ok: boolea
     }
   }
   return { ok: false, output };
+}
+
+const STAGES = ["setup", "grill", "spec", "tickets", "tdd", "implement", "code-review"] as const satisfies readonly Stage[];
+const ACTIONS = ["create", "complete", "approve", "rework"] as const;
+/** A `{type: "string", enum}` schema, the shape Pi's own StringEnum produces (works with every provider). */
+const stringEnum = <T extends readonly string[]>(values: T, description: string) =>
+  Type.Unsafe<T[number]>({ type: "string", enum: [...values], description });
+
+/** Turn the tool's flat parameters into a Move, or explain what is missing. */
+function toMove(p: { action: (typeof ACTIONS)[number]; feature?: string; stage?: Stage; link?: string }): Move | string {
+  switch (p.action) {
+    case "create":
+      return p.feature ? { action: "create", feature: p.feature } : 'action "create" needs feature (a short slug)';
+    case "complete":
+      return p.stage ? { action: "complete", stage: p.stage, ...(p.link ? { link: p.link } : {}) } : 'action "complete" needs stage';
+    default:
+      return { action: p.action };
+  }
+}
+
+async function headCommit(pi: ExtensionAPI): Promise<string | null> {
+  try {
+    const r = await pi.exec("git", ["rev-parse", "HEAD"], { timeout: 5000 });
+    return r.code === 0 ? r.stdout.trim() || null : null;
+  } catch {
+    return null;
+  }
 }
 
 /** System-prompt section key (an XML tag name) that carries the Autopilot section. */
@@ -145,6 +174,34 @@ export default function harness(pi: ExtensionAPI): void {
         return;
       }
       ctx.ui.notify((await autopilotStatus({ cwd: ctx.cwd, fs: nodeFs })).text, "info");
+    },
+  });
+
+  pi.registerTool({
+    name: "harness_advance",
+    label: "Harness: advance Feature",
+    description:
+      "Change the active Feature's State in the pi-code-harness workflow: create a Feature, complete its current Stage, or record the user's reply at a Gate (approve or rework). Rejects any move that skips a Stage or a Gate.",
+    promptSnippet: "Create or advance the active Feature in the pi-code-harness workflow",
+    promptGuidelines: [
+      "Use harness_advance only as the pi-code-harness Autopilot section instructs; never edit .pi/harness/features files directly.",
+    ],
+    parameters: Type.Object({
+      action: stringEnum(ACTIONS, "create a Feature, complete its current Stage, or approve/rework the waiting Gate"),
+      feature: Type.Optional(Type.String({ description: "create: a short lowercase slug, e.g. login-rate-limit" })),
+      stage: Type.Optional(stringEnum(STAGES, "complete: the Stage whose work is finished")),
+      link: Type.Optional(Type.String({ description: "complete: where the Stage's output lives (tracker URL or path)" })),
+    }),
+    async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
+      const move = toMove(params);
+      const result =
+        typeof move === "string"
+          ? { ok: false as const, error: move }
+          : await applyMove({ cwd: ctx.cwd, fs: nodeFs, move, now: new Date().toISOString(), headCommit: move.action === "create" ? await headCommit(pi) : null });
+      const text = result.ok
+        ? `Feature "${result.state.feature}" is at Stage ${result.state.stage}.\n${nextStep(result.state)}`
+        : `Rejected: ${result.error}`;
+      return { content: [{ type: "text", text }], details: result };
     },
   });
 }
