@@ -67,7 +67,7 @@ export function nextStep(f: FeatureState): string {
 }
 
 function featureSection(f: FeatureState): string {
-  return `### Active Feature: ${f.feature} (Stage: ${f.stage})\n${nextStep(f)}\nOnly harness_advance changes Feature State; never edit its files directly.`;
+  return `### Active Feature: ${f.feature} (Stage: ${f.stage})\n${nextStep(f)}\nIf the user's message clearly concerns a different Feature than ${f.feature}, ask which Feature they mean before doing anything.\nOnly harness_advance changes Feature State; never edit its files directly.`;
 }
 
 /** A repo is initialized once /harness-init has run: it has a glossary or a specs folder. */

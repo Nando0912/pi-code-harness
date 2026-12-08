@@ -193,3 +193,28 @@ describe("autopilotTurn through the build and review", () => {
     expect(r.ok && nextStep(r.state)).toContain("/skill:retro");
   });
 });
+
+describe("choosing the active Feature", () => {
+  const feature = (name: string, updatedAt: string, done = false) =>
+    write(
+      `.pi/harness/features/${name}.json`,
+      JSON.stringify({ feature: name, stage: "grill", gate: null, gatesPassed: [], links: {}, startCommit: null, done, updatedAt }),
+    );
+  beforeEach(async () => {
+    await write("GLOSSARY.md", "# Glossary\n");
+  });
+
+  it("continues the most recently changed Feature that is not done", async () => {
+    await feature("older", "2026-12-01T00:00:00.000Z");
+    await feature("newer", "2026-12-05T00:00:00.000Z");
+    await feature("finished", "2026-12-07T00:00:00.000Z", true);
+    const section = await turn("go on");
+    expect(section).toContain("Active Feature: newer");
+    expect(section).not.toContain("Active Feature: finished");
+  });
+
+  it("tells the model to ask which Feature when the message concerns another one", async () => {
+    await feature("login", "2026-12-05T00:00:00.000Z");
+    expect(await turn("go on")).toContain("If the user's message clearly concerns a different Feature than login, ask which Feature they mean");
+  });
+});

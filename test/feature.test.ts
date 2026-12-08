@@ -119,11 +119,11 @@ describe("moves that are not allowed", () => {
     expect(await errorOf({ action: "approve" })).toBe("No active Feature: create one first");
   });
 
-  it("never overwrites an existing Feature of the same name", async () => {
-    await move({ action: "create", feature: "login" });
-    await move({ action: "complete", stage: "grill" });
+  it("never overwrites an existing Feature of the same name, even a done one", async () => {
+    const done = { feature: "login", stage: "code-review", gate: null, gatesPassed: [], links: {}, startCommit: null, done: true, updatedAt: NOW };
+    await write(".pi/harness/features/login.json", JSON.stringify(done));
     expect(await errorOf({ action: "create", feature: "login" })).toContain("already exists");
-    expect((await stateOf("login")).gate).toBe("grill");
+    expect(await stateOf("login")).toEqual(done);
   });
 
   it("reports corrupt Feature State and leaves it untouched", async () => {
@@ -179,5 +179,27 @@ describe("build chain and the review Gate", () => {
     const r2 = await move({ action: "approve" });
     expect(r2.ok ? "" : r2.error).toContain('at the review Gate, use "fix" or "done"');
     expect((await stateOf("login")).gate).toBe("review");
+  });
+});
+
+describe("one active Feature", () => {
+  beforeEach(configureTracker);
+
+  it("refuses to create a Feature while another is active, naming it", async () => {
+    await move({ action: "create", feature: "login" });
+    const r = await move({ action: "create", feature: "billing" });
+    expect(r.ok).toBe(false);
+    expect(r.ok ? "" : r.error).toContain('Feature "login" is still active');
+  });
+
+  it("allows a new Feature once the active one is done", async () => {
+    await move({ action: "create", feature: "login" });
+    for (const stage of ["grill", "spec", "tickets"] as const) {
+      await move({ action: "complete", stage });
+      await move({ action: "approve" });
+    }
+    for (const stage of ["tdd", "implement", "code-review"] as const) await move({ action: "complete", stage });
+    await move({ action: "done" });
+    expect((await move({ action: "create", feature: "billing" })).ok).toBe(true);
   });
 });

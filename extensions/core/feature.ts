@@ -118,6 +118,10 @@ export async function applyMove(input: {
     if (!SLUG.test(move.feature)) {
       return { ok: false, error: `"${move.feature}" is not a valid Feature name: use a short lowercase slug like login-rate-limit` };
     }
+    const active = activeFeature(read.features);
+    if (active !== null) {
+      return { ok: false, error: `Feature "${active.feature}" is still active: finish it (or mark it done at the review Gate) before starting another` };
+    }
     if (read.features.some((f) => f.feature === move.feature)) {
       return { ok: false, error: `A Feature named "${move.feature}" already exists: pick another name` };
     }
