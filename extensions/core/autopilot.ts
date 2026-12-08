@@ -1,6 +1,6 @@
 import * as path from "node:path";
 import type { FsPort } from "./fs.ts";
-import { activeFeature, readFeatures, type FeatureState, type Gate, type Stage } from "./feature.ts";
+import { activeFeature, readFeatures, TRACKER_CONFIG, type FeatureState, type Gate, type Stage } from "./feature.ts";
 
 /**
  * The Autopilot (see GLOSSARY.md, ADR 0001): on every user message it returns a
@@ -21,6 +21,9 @@ You run the Strategic Programming Workflow for the user, so they never have to t
 
 const NO_FEATURE = `### No active Feature
 To start one, call harness_advance with action "create" and feature set to a short lowercase slug naming the change (for example login-rate-limit), then follow the next step it returns.`;
+
+const SETUP_FIRST =
+  "This repo has no issue-tracker config yet, so a new Feature starts with /skill:setup-matt-pocock-skills (once per repo), then the grill.";
 
 const SKILL: Record<Stage, string> = {
   setup: "/skill:setup-matt-pocock-skills",
@@ -70,7 +73,9 @@ export async function autopilotTurn(input: { cwd: string; message: string; fs: F
   const read = await readFeatures(input.cwd, input.fs);
   if (!read.ok) return `${TRIAGE_SECTION}\n\n### Feature State error\n${read.error}\nTell the user; do not create or advance a Feature until it is fixed.`;
   const active = activeFeature(read.features);
-  return `${TRIAGE_SECTION}\n\n${active === null ? NO_FEATURE : featureSection(active)}`;
+  if (active !== null) return `${TRIAGE_SECTION}\n\n${featureSection(active)}`;
+  const configured = await input.fs.exists(path.join(input.cwd, TRACKER_CONFIG));
+  return `${TRIAGE_SECTION}\n\n${NO_FEATURE}${configured ? "" : `\n${SETUP_FIRST}`}`;
 }
 
 /** Per-repo, personal settings file (gitignored by /harness-init). */

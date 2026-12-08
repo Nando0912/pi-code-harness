@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { autopilotStatus, autopilotTurn, nextStep, setAutopilot } from "./core/autopilot.ts";
-import { applyMove, type Move, type Stage } from "./core/feature.ts";
+import { applyMove, STAGES, type Move, type Stage } from "./core/feature.ts";
 import { formatDoctor, runDoctor } from "./core/doctor.ts";
 import { nodeFs } from "./core/fs.ts";
 import { formatInit, runInit } from "./core/init.ts";
@@ -56,7 +56,6 @@ async function piInstall(pi: ExtensionAPI, source: string): Promise<{ ok: boolea
   return { ok: false, output };
 }
 
-const STAGES = ["setup", "grill", "spec", "tickets", "tdd", "implement", "code-review"] as const satisfies readonly Stage[];
 const ACTIONS = ["create", "complete", "approve", "rework"] as const;
 /** A `{type: "string", enum}` schema, the shape Pi's own StringEnum produces (works with every provider). */
 const stringEnum = <T extends readonly string[]>(values: T, description: string) =>

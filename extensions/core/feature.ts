@@ -6,8 +6,10 @@ import type { FsPort } from "./fs.ts";
  * applyMove is its only writer, so no Stage or Gate can be skipped.
  */
 
-export type Stage = "setup" | "grill" | "spec" | "tickets" | "tdd" | "implement" | "code-review";
-export type Gate = "grill" | "spec" | "tickets";
+export const STAGES = ["setup", "grill", "spec", "tickets", "tdd", "implement", "code-review"] as const;
+export type Stage = (typeof STAGES)[number];
+export const GATES = ["grill", "spec", "tickets"] as const;
+export type Gate = (typeof GATES)[number];
 
 export interface FeatureState {
   feature: string;
@@ -54,13 +56,38 @@ export async function readFeatures(cwd: string, fs: FsPort): Promise<{ ok: true;
   const features: FeatureState[] = [];
   for (const name of (await fs.list(dir)).filter((n) => n.endsWith(".json")).sort()) {
     const text = await fs.readText(path.join(dir, name));
+    let parsed: unknown;
     try {
-      features.push(JSON.parse(text ?? "") as FeatureState);
+      parsed = JSON.parse(text ?? "");
     } catch {
       return { ok: false, error: `${FEATURES_DIR}/${name} is not valid JSON; left untouched. Fix or remove it, then try again` };
     }
+    if (!isFeatureState(parsed)) {
+      return { ok: false, error: `${FEATURES_DIR}/${name} is not a valid Feature State; left untouched. Fix or remove it, then try again` };
+    }
+    features.push(parsed);
   }
   return { ok: true, features };
+}
+
+const isString = (v: unknown): v is string => typeof v === "string";
+const isOneOf = <T extends string>(values: readonly T[], v: unknown): v is T => values.includes(v as T);
+
+function isFeatureState(v: unknown): v is FeatureState {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return false;
+  const f = v as Record<string, unknown>;
+  return (
+    isString(f.feature) &&
+    isOneOf(STAGES, f.stage) &&
+    (f.gate === null || isOneOf(GATES, f.gate)) &&
+    Array.isArray(f.gatesPassed) &&
+    f.gatesPassed.every((g) => isOneOf(GATES, g)) &&
+    f.links !== null &&
+    typeof f.links === "object" &&
+    (f.startCommit === null || isString(f.startCommit)) &&
+    typeof f.done === "boolean" &&
+    isString(f.updatedAt)
+  );
 }
 
 /** The active Feature: the most recently changed one that is not done. */

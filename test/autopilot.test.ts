@@ -140,6 +140,19 @@ describe("autopilotTurn with a Feature", () => {
     expect(await turn("go on")).toContain("login.json is not valid JSON");
   });
 
+  it("reports Feature State of the wrong shape instead of crashing", async () => {
+    for (const bad of ["null", "{}", JSON.stringify({ feature: "login", stage: "nope", done: false, updatedAt: "x" })]) {
+      await write(".pi/harness/features/login.json", bad);
+      expect(await turn("go on"), bad).toContain("login.json is not a valid Feature State");
+    }
+  });
+
+  it("says setup runs first when the tracker is not configured and no Feature is active", async () => {
+    expect(await turn("add login")).toContain("/skill:setup-matt-pocock-skills");
+    await write("docs/agents/issue-tracker.md", "local\n");
+    expect(await turn("add login")).not.toContain("/skill:setup-matt-pocock-skills");
+  });
+
   it("status names the active Feature and its Stage", async () => {
     await move({ action: "create", feature: "login" });
     expect((await autopilotStatus({ cwd, fs: nodeFs })).text).toBe("Autopilot: on\nActive Feature: login (Stage: setup)");
