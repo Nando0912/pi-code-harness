@@ -6,11 +6,11 @@ Spec: docs/specs/autopilot.md
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `autopilotTurn` returns the Triage section in an initialized repo with no Features
 - [x] `autopilotTurn` returns `null` when the repo is not initialized
 - [x] `autopilotTurn` returns `null` for a message starting with `/`
 - [x] The section contains the exact unsure-Triage question
-- [ ] The `before_agent_start` hook appends the section when `autopilotTurn` returns one, and changes nothing otherwise (implemented and typechecked; live check in ticket 06 RPC smoke test)
+- [x] The `before_agent_start` hook appends the section when `autopilotTurn` returns one, and changes nothing otherwise (checked live in ticket 06: a real model turn quoted the Triage question and saw harness_advance)
 - [x] README gains a short Autopilot paragraph

@@ -6,9 +6,9 @@ Spec: docs/specs/autopilot.md
 
 **Blocked by:** 02, 04, 05.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] strategic-workflow skill updated
-- [ ] CHANGELOG entry for the next minor version
-- [ ] RPC smoke test: `/harness-autopilot status` works and `harness_advance` is listed
-- [ ] Full test suite, typecheck and pack check pass
+- [x] strategic-workflow skill updated
+- [x] CHANGELOG entry for the next minor version (0.2.0, package.json bumped, README pins updated)
+- [x] RPC smoke test: `/harness-autopilot status` works and `harness_advance` is listed
+- [x] Full test suite, typecheck and pack check pass

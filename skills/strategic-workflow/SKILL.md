@@ -7,6 +7,16 @@ description: Staged workflow for building a feature with this harness - plan (gr
 
 Follow the stages in order. Do not skip a stage or start a later stage before the earlier one's output exists on disk. Invoke every stage as `/skill:<name>`.
 
+## Autopilot
+
+In a repo where `/harness-init` has run, the Autopilot runs these stages for the user; they do not have to type skill names. Its section in the system prompt is the source of truth for the current Feature, and it overrides the manual stage order below:
+
+- **Triage first.** Questions, explanations and trivial edits are answered directly. A feature, a bug or a change request starts a Feature. When unsure, ask "Start a feature for this, or just answer?".
+- **Gates.** It stops for the user's approval at the end of the grill, the spec, the tickets, and after code-review ("Fix them now, or mark the Feature done?"). "approve" or "yes" passes a planning Gate; anything else is feedback.
+- **Feature State.** Only the `harness_advance` tool changes it (`.pi/harness/features/<feature>.json`); it rejects skipping a stage or a Gate.
+- **One active Feature.** Abandon it only when the user explicitly asks.
+- **Bypass.** A message that starts with `/` runs exactly as typed. `/harness-autopilot off` turns the Autopilot off for the repo.
+
 ## Tool shed - verify before stage 1
 
 Run `/harness-doctor` to check these. Run `/harness-setup` to install the missing prerequisite extensions at pinned versions. Run `/harness-init` to scaffold the docs, `AGENTS.md` commands stub and `.pi/mcp.json`.
